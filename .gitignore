@@ -1,0 +1,33 @@
+# Local runtimes and model weights (large; bring your own from official sources)
+.venv/
+models/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Local runs, transcripts, user recordings and generated deliverables
+_work/
+*.partial.json
+*.segments.jsonl
+*.log
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.mp4
+out/
+output/
+transcripts/
+deliverables/
+
+# Editor / OS / secrets
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.key
+*.pem
