@@ -1,0 +1,6 @@
+# Tested with Python 3.11 on Windows.
+# Install CPU PyTorch first if needed: torch + torchaudio (CPU index).
+funasr==1.4.29
+modelscope
+soundfile
+faster-whisper==1.2.1
