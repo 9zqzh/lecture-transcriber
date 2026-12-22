@@ -89,11 +89,23 @@ $env:PYTHONIOENCODING = "utf-8"
 - `claims/<label>.jsonl`：一条要点 = 一个考点，字段 `claim_id/chapter/topic/importance/status/teacher_segments/quote/textbook/note`。`quote` 必须逐字来自所列 segments（不改错字、不加省略号）；`textbook` 用实际看过的 `file + page/section`，没定位就把 `status` 写 `teacher_only` 并留空数组。示例见 `templates/study/`。
 - `check` 有 error 非零退出（quote 不在所列段、seg id 不存在、重复 claim_id 等）；`outline` 有 error 拒绝渲染。`--strict` 时警告也失败。`outline.md` 含来源覆盖、一页速览、逐章大纲、待核对与缺口；要改内容就改 claims 再重跑，不要手改 outline。
 - 三类来源分开：老师录音（label + 时间 + seg）、教材（文件 + 页/节）、AI 桥接解释（`note`）。`conflict` / `uncertain` 如实保留，不编“老师原话”，不编页码。
-- 下游三件套（不随本仓库捆绑，均 MIT，需另行安装；链接与交接方式见 `references/study-workflow.md`）：
-  - **[Exam Cram Coach](https://github.com/ZeKaiNie/universal-examprep-skill)** — 真题/作业驱动的讲题、变形题、判分、错题本、计划、小抄；
-  - **[Smart Notes](https://github.com/OnePathToFreedom/smart-notes-skill)** — 多讲持续沉淀 Obsidian 笔记、`_Index.md`/`_Progress.md`、薄弱点与闪卡；
-  - **[teach-me-everything](https://github.com/atharva557/teach-me-everything)** — 单文件交互 HTML 学习书：三级讲解、分步例题、章测、闪卡、限时模拟考。
-  - 可选：[Skill-Anything](https://github.com/SYuan03/Skill-Anything) 做逐字引文硬校验 / Anki；[study-skill](https://github.com/mordor-forge/study-skill) 做 FSRS 长期复习。下游生成的题若是 AI 编写，明确标“AI 拟题，非真题”。
+- 三件套已作为 **MIT 快照**放在 `integrations/`（来源与许可见 `THIRD_PARTY_NOTICES.md`）：`universal-exam-cram-coach/`（Exam Cram Coach：题驱动/变形题/判分/错题）、`smart-notes/`（Obsidian 笔记/薄弱点/闪卡）、`teach-me-everything/`（单文件 HTML 学习书/章测/模拟考）。`study_pack.py` 是它们与要点卡之间的适配层。
+
+`outline.md` 通过后，由 AI 按 `references/study-workflow.md` 写 `questions.jsonl`（模拟题：`qid/chapter/claims/type/q/...`）与 `flashcards.jsonl`（`card_id/chapter/claims/front/back`），然后：
+
+```powershell
+& $py "$skill\scripts\study_pack.py" check --study-dir "<study-dir>"
+& $py "$skill\scripts\study_pack.py" exam  --study-dir "<study-dir>"   # mock-exam.md + answers + mistake-log.csv
+& $py "$skill\scripts\study_pack.py" cards --study-dir "<study-dir>"   # flashcards.md (Obsidian SR) + anki.tsv
+& $py "$skill\scripts\study_pack.py" notes --study-dir "<study-dir>"   # Obsidian 骨架 _Index/_Progress/chNN.md
+& $py "$skill\scripts\study_pack.py" book  --study-dir "<study-dir>"   # generated/book/index.html 单文件复习书
+& $py "$skill\scripts\study_pack.py" coach --study-dir "<study-dir>" --date 2027-01-15
+```
+
+- `exam` 是 **AI 拟题，不是真题**；答案卷含解析、评分要点、对应要点卡和错题复盘表。
+- `book` 把 claims/questions/flashcards 转成 teach-me-everything JSON 并构建“基础版”自动复习书（考点 + 引文 + 题 + 闪卡 + 限时测试）；要更丰富的三级讲解/例题，扩写 `generated/book/book.json` 与 `topics/*.json` 后用内嵌 `build.py` 重建。
+- `coach` 把 `lecture-notes/*.md` 与可选 `coach-materials/`（教材、PPT、往年题）复制到 `generated/coach-course/` 并运行内嵌 Exam Cram Coach 的 `coach.py setup`。
+- 所有下游产出都是可选、可追溯的派生材料；`check` 有 error 时先修 `questions.jsonl` / `flashcards.jsonl` / claims。
 
 ## 输出约定
 

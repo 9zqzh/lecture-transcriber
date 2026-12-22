@@ -98,7 +98,7 @@ $env:PYTHONIOENCODING = "utf-8"
 
 ## 转写之后：复习桥接层（可选）
 
-只做转写时不需要它。当用户要“按教材和老师要点整理复习资料”时，用 Study Bridge 先做**《课堂×教材对齐大纲》**，再接下游学习/复习 Skill（均 MIT，另行安装）：
+只做转写时不需要它。当用户要“按教材和老师要点整理复习资料”时，用 Study Bridge 先做**《课堂×教材对齐大纲》**，再按需用 Study Pack 产出模拟题、闪卡、Obsidian 笔记和 HTML 学习书。三个下游 Skill 已作为 MIT 快照放在 `integrations/`（来源、固定 commit 与许可见 `THIRD_PARTY_NOTICES.md`）：
 
 - [Exam Cram Coach](https://github.com/ZeKaiNie/universal-examprep-skill)：以真题/作业题带讲、只改一个条件的变形题、判分、错题本、计划、小抄；
 - [Smart Notes](https://github.com/OnePathToFreedom/smart-notes-skill)：把 transcript 持续沉淀为 Obsidian 笔记 + `_Index/_Progress` + 闪卡/薄弱点；
@@ -118,6 +118,23 @@ $env:PYTHONIOENCODING = "utf-8"
 ```
 
 产物：`study_manifest.json`、`glossary.csv`、`lecture-notes\<label>.md`、`claims\<label>.jsonl`、`outline.md`。要点卡每条含 `claim_id / chapter / topic / importance / status / teacher_segments / quote / textbook / note`；`quote` 必须逐字来自所列转写段，教材定位必须给真实 `file + page/section`，对不上就标 `teacher_only` / `conflict` / `uncertain`，不硬凑。完整步骤、schema 与质量门禁见 [`references/study-workflow.md`](references/study-workflow.md)。
+
+### Study Pack：模拟题、闪卡、Obsidian 笔记与 HTML 学习书
+
+在 `outline.md` 通过后，由 AI 按 `references/study-workflow.md` 写出 `questions.jsonl`（模拟题：题型、答案、解析、对应 claim）与 `flashcards.jsonl`（正面/背面/对应 claim），然后：
+
+```powershell
+& $py "$skill\scripts\study_pack.py" check --study-dir "<study-dir>"
+& $py "$skill\scripts\study_pack.py" exam  --study-dir "<study-dir>"   # mock-exam.md + answers + mistake-log.csv
+& $py "$skill\scripts\study_pack.py" cards --study-dir "<study-dir>"   # flashcards.md (Obsidian SR) + anki.tsv
+& $py "$skill\scripts\study_pack.py" notes --study-dir "<study-dir>"   # Obsidian 骨架 _Index/_Progress/chNN.md
+& $py "$skill\scripts\study_pack.py" book  --study-dir "<study-dir>"   # generated/book/index.html 单文件复习书
+& $py "$skill\scripts\study_pack.py" coach --study-dir "<study-dir>" --date 2027-01-15
+```
+
+- `exam`：**AI 拟题，不是真题**；答案卷含解析、评分要点、对应要点卡与错题复盘表。
+- `book`：`build_book_model` 把 claims/questions/flashcards 转成 teach-me-everything JSON 再构建“基础版”自动复习书（考点 + 引文 + 题 + 闪卡 + 限时测试）；要更丰富的三级讲解/例题，扩写 `generated/book/book.json`、`topics/*.json` 后重跑内嵌 `build.py`。
+- `coach`：把 `lecture-notes/*.md` 和可选 `coach-materials/`（教材、PPT、往年题等）放进 `generated/coach-course/`，调用内嵌 Exam Cram Coach 的 `coach.py setup`。
 
 ## 测试与自检
 
@@ -146,7 +163,10 @@ $env:PYTHONIOENCODING = "utf-8"
 │   ├── funasr_transcriber.py   # FunASR：长音频、切块、续跑、本地推理
 │   ├── lecture_transcriber.py  # faster-whisper：多语言、时间戳、质量标记
 │   ├── study_bridge.py         # study bridge：export / check / outline（纯标准库）
+│   ├── study_pack.py           # pack: check / exam / cards / notes / book / coach
 │   └── check_environment.py    # 环境/模型文件自检
+├── integrations/               # MIT 快照：teach-me-everything、universal-exam-cram-coach、smart-notes
+├── THIRD_PARTY_NOTICES.md      # 内嵌项目来源、固定 commit、许可与用途
 ├── tests/                      # 离线 unittest
 ├── docs/
 │   ├── VALIDATION.md           # 脱敏实测、限制与选型
