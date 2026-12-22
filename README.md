@@ -13,6 +13,7 @@
 - **证据不丢**：输出 JSON 保留各段起止时间、识别原文、模型/参数/时间/RTF、输入 SHA-256；不进行不可见的同音词替换。
 - **隐私优先**：本地离线推理；除首次准备模型权重外无需网络；脚本不向任何云端转写 API 发送音频。
 - **输入尽量宽容**：faster-whisper 用 PyAV 解码常见容器；FunASR 脚本会用 ffmpeg 自动转为 16 kHz、单声道、16-bit PCM。安装后可用 `scripts/check_environment.py` 自检。
+- **可选复习桥接（Study Bridge）**：`scripts/study_bridge.py` 把转写 JSON 导出成带 `[hh:mm:ss–hh:mm:ss] · seg N` 锚点的讲稿，校验课堂要点卡的逐字引文，并渲染《课堂×教材对齐大纲》——为后续 HTML 学习书、模拟题、闪卡提供可回查的底稿。不改变转写脚本、原始稿和输出契约。
 
 ## 选择一个引擎
 
@@ -95,6 +96,29 @@ $env:PYTHONIOENCODING = "utf-8"
 
 **原始转写不是校对稿。** 尤其同音术词、数字、公式、姓名必须回听或对照权威材料。人工/教材校订应另存并说明，不要把校订文本反称为机器原文。
 
+## 转写之后：复习桥接层（可选）
+
+只做转写时不需要它。当用户要“按教材和老师要点整理复习资料”时，用 Study Bridge 先做**《课堂×教材对齐大纲》**，再接下游学习/复习 Skill（均 MIT，另行安装）：
+
+- [Exam Cram Coach](https://github.com/ZeKaiNie/universal-examprep-skill)：以真题/作业题带讲、只改一个条件的变形题、判分、错题本、计划、小抄；
+- [Smart Notes](https://github.com/OnePathToFreedom/smart-notes-skill)：把 transcript 持续沉淀为 Obsidian 笔记 + `_Index/_Progress` + 闪卡/薄弱点；
+- [teach-me-everything](https://github.com/atharva557/teach-me-everything)：单文件交互 HTML 学习书（三级讲解、分步例题、章测、闪卡、限时模拟考）。
+
+```powershell
+$skill = "$env:USERPROFILE\.dsh\skills\lecture-transcriber"
+$py = "$skill\.venv\Scripts\python.exe"
+$env:PYTHONIOENCODING = "utf-8"
+
+& $py "$skill\scripts\study_bridge.py" init "<study-dir>"
+& $py "$skill\scripts\study_bridge.py" export "<转写输出>\<stem>.json" `
+  --study-dir "<study-dir>" --label lec01 --title "第1讲 <主题>"
+# 读完导出的 lecture-notes\lec01.md，写 claims\lec01.jsonl（模板见 templates\study\）
+& $py "$skill\scripts\study_bridge.py" check --study-dir "<study-dir>"
+& $py "$skill\scripts\study_bridge.py" outline --study-dir "<study-dir>"
+```
+
+产物：`study_manifest.json`、`glossary.csv`、`lecture-notes\<label>.md`、`claims\<label>.jsonl`、`outline.md`。要点卡每条含 `claim_id / chapter / topic / importance / status / teacher_segments / quote / textbook / note`；`quote` 必须逐字来自所列转写段，教材定位必须给真实 `file + page/section`，对不上就标 `teacher_only` / `conflict` / `uncertain`，不硬凑。完整步骤、schema 与质量门禁见 [`references/study-workflow.md`](references/study-workflow.md)。
+
 ## 测试与自检
 
 离线单元测试只用标准库，不需要安装模型：
@@ -114,10 +138,14 @@ $env:PYTHONIOENCODING = "utf-8"
 ├── LICENSE                     # 本仓库原创代码/文档 MIT
 ├── requirements.txt
 ├── references/
-│   └── prompt-zh-architecture.txt
+│   ├── prompt-zh-architecture.txt
+│   └── study-workflow.md        # 可选复习桥接：要点卡 schema、校验、下游交接
+├── templates/
+│   └── study/                  # claim-cards.example.jsonl、glossary.example.csv
 ├── scripts/
 │   ├── funasr_transcriber.py   # FunASR：长音频、切块、续跑、本地推理
 │   ├── lecture_transcriber.py  # faster-whisper：多语言、时间戳、质量标记
+│   ├── study_bridge.py         # study bridge：export / check / outline（纯标准库）
 │   └── check_environment.py    # 环境/模型文件自检
 ├── tests/                      # 离线 unittest
 ├── docs/

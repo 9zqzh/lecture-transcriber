@@ -1,8 +1,8 @@
 ---
 name: lecture-transcriber
 description: |
-  Local, evidence-preserving lecture and meeting transcription. Use when the user supplies audio/video of a class, lecture, talk, interview or meeting and wants a reusable transcription workflow, timestamped transcripts, subtitles, or a faithful source for study notes/minutes. For Chinese on CPU the empirically preferred engine is FunASR Paraformer (offline, fast); faster-whisper is included for multilingual or fallback transcription, and SenseVoiceSmall for a fast second opinion. Transcripts remain raw; terminology is verified separately against audio/textbook.
-  Triggers: "录音转文字" / "课程录音转写" / "讲座逐字稿" / "transcribe this lecture" / "lecture-transcriber".
+  Local, evidence-preserving lecture and meeting transcription. Use when the user supplies audio/video of a class, lecture, talk, interview or meeting and wants a reusable transcription workflow, timestamped transcripts, subtitles, or a faithful source for study notes/minutes. For Chinese on CPU the empirically preferred engine is FunASR Paraformer (offline, fast); faster-whisper is included for multilingual or fallback transcription, and SenseVoiceSmall for a fast second opinion. Transcripts remain raw; terminology is verified separately against audio/textbook. An optional study bridge turns completed transcripts into time-anchored notes, validates classroom claim cards against cited segments, and renders a classroom×textbook alignment outline for HTML study books, mock exams and flashcards.
+  Triggers: "录音转文字" / "课程录音转写" / "讲座逐字稿" / "transcribe this lecture" / "lecture-transcriber" / "课堂×教材对齐大纲" / "转成复习资料" / "study bridge".
 ---
 
 # Lecture Transcriber · 可复用课程录音转写
@@ -67,6 +67,33 @@ $env:PYTHONIOENCODING = "utf-8"
 4. **数字/公式**：ASR 对“m 分之一、k 分之一、n 减一、2 的 n 次方、CPI、MIPS、加速比”等不可靠；结合上下文和教材重写公式，不把口语识别串直接当公式。
 5. **第二意见**：关键段落切 20–120 秒用另一引擎/更大模型复跑；不一致处回听或对照教材。TTS 合成语音可作控制试验：若 TTS 可准确转写而真实录音不行，问题在录音条件/口音/领域词，不是机器完全坏了。
 6. **来源边界**：总结先分“老师明确强调（附时间段）”“教材补充核对”“推断的备考建议”。课堂未讲的内容不伪装成老师原话；原始稿中的识别错误也不应悄然当引语。
+
+## 转写之后：复习桥接层（可选，Study Bridge）
+
+只有用户明确要复习资料 / 提纲 / HTML 学习书 / 模拟题 / 闪卡时才进入；纯转写任务不做这一步。详细规则、要点卡 schema 和质量门禁见 [`references/study-workflow.md`](references/study-workflow.md)。
+
+```powershell
+$skill = "$env:USERPROFILE\.dsh\skills\lecture-transcriber"
+$py = "$skill\.venv\Scripts\python.exe"
+$env:PYTHONIOENCODING = "utf-8"
+
+& $py "$skill\scripts\study_bridge.py" init "<study-dir>"
+& $py "$skill\scripts\study_bridge.py" export "<out>\<stem>.json" `
+  --study-dir "<study-dir>" --label lec01 --title "第1讲 <主题>"
+# 写完 study\claims\lec01.jsonl（每行一张课堂要点卡）后：
+& $py "$skill\scripts\study_bridge.py" check --study-dir "<study-dir>"
+& $py "$skill\scripts\study_bridge.py" outline --study-dir "<study-dir>"
+```
+
+- `export` 只读 `<stem>.json`，另写 `lecture-notes/<label>.md`（每段带 `[hh:mm:ss–hh:mm:ss] · seg N` 锚点）；**不改原始转写**。
+- `claims/<label>.jsonl`：一条要点 = 一个考点，字段 `claim_id/chapter/topic/importance/status/teacher_segments/quote/textbook/note`。`quote` 必须逐字来自所列 segments（不改错字、不加省略号）；`textbook` 用实际看过的 `file + page/section`，没定位就把 `status` 写 `teacher_only` 并留空数组。示例见 `templates/study/`。
+- `check` 有 error 非零退出（quote 不在所列段、seg id 不存在、重复 claim_id 等）；`outline` 有 error 拒绝渲染。`--strict` 时警告也失败。`outline.md` 含来源覆盖、一页速览、逐章大纲、待核对与缺口；要改内容就改 claims 再重跑，不要手改 outline。
+- 三类来源分开：老师录音（label + 时间 + seg）、教材（文件 + 页/节）、AI 桥接解释（`note`）。`conflict` / `uncertain` 如实保留，不编“老师原话”，不编页码。
+- 下游三件套（不随本仓库捆绑，均 MIT，需另行安装；链接与交接方式见 `references/study-workflow.md`）：
+  - **[Exam Cram Coach](https://github.com/ZeKaiNie/universal-examprep-skill)** — 真题/作业驱动的讲题、变形题、判分、错题本、计划、小抄；
+  - **[Smart Notes](https://github.com/OnePathToFreedom/smart-notes-skill)** — 多讲持续沉淀 Obsidian 笔记、`_Index.md`/`_Progress.md`、薄弱点与闪卡；
+  - **[teach-me-everything](https://github.com/atharva557/teach-me-everything)** — 单文件交互 HTML 学习书：三级讲解、分步例题、章测、闪卡、限时模拟考。
+  - 可选：[Skill-Anything](https://github.com/SYuan03/Skill-Anything) 做逐字引文硬校验 / Anki；[study-skill](https://github.com/mordor-forge/study-skill) 做 FSRS 长期复习。下游生成的题若是 AI 编写，明确标“AI 拟题，非真题”。
 
 ## 输出约定
 
