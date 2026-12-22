@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format follows Keep a Changelog ideas; dates are ISO-8601.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-23
 
 ### Added
 
@@ -10,10 +10,13 @@ All notable changes to this project are documented here. Format follows Keep a C
 - `references/study-workflow.md`: evidence boundaries, claim-card schema, quality gates, and handoff recipes for three external MIT study skills — Exam Cram Coach, Smart Notes and teach-me-everything (plus optional Skill-Anything / study-skill).
 - `templates/study/claim-cards.example.jsonl`, `templates/study/glossary.example.csv`.
 - `tests/test_study_bridge.py`: offline tests for export, overwrite guard, quote validation, warnings/strict mode, outline rendering and CLI exit codes.
+- `scripts/study_pack.py` (standard library only): `check` validates AI question cards and flashcards against `claims` (answer indices, required fields, claim links); `exam` renders `mock-exam.md`, `mock-exam-answers.md` and `mistake-log.csv` (always marked AI-written, not past papers); `cards` writes Obsidian Spaced Repetition Markdown and Anki TSV; `notes` writes an Obsidian skeleton (`_Index.md`, `_Progress.md`, per-chapter notes); `book` converts claims + questions + flashcards into teach-me-everything JSON and builds a single-file interactive HTML study book; `coach` copies lecture notes/materials and runs the vendored Exam Cram Coach `coach.py setup`.
+- `tests/test_study_pack.py`: offline tests for question/flashcard validation, mock exam + answer key, cards, notes, HTML book build and coach handoff.
+- `integrations/teach-me-everything/` (MIT snapshot, commit `1389769…`), `integrations/universal-exam-cram-coach/` (MIT, v6.0, commit `5a9e16c…`), `integrations/smart-notes/` (MIT, commit `e68a4e2…`), each with `UPSTREAM.md`; `THIRD_PARTY_NOTICES.md` records provenance and licenses.
 
 ### Changed
 
-- `SKILL.md` description/triggers and a new optional “转写之后：复习桥接层” section; `README.md` and `docs/ARCHITECTURE.md` document the bridge. Transcription scripts and their JSON output contract are unchanged.
+- `SKILL.md` description/triggers and a new optional “转写之后：复习桥接层” section; `README.md` and `docs/ARCHITECTURE.md` document the bridge and Study Pack outputs. `references/study-workflow.md` covers questions.jsonl/flashcards.jsonl schemas, generation badges and the vendored three-skill handoff. Transcription scripts and their JSON output contract are unchanged.
 
 ## [1.0.0] - 2026-12-17
 

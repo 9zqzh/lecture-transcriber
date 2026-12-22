@@ -85,8 +85,43 @@ study/outline.md                      《课堂×教材对齐大纲》
 - 要点卡关键规则：`teacher_segments` 是原转写 `segments[].id`（整数）；`quote` 必须出现在所列 segments 的 `text` 拼接中，仅允许空白/NFKC 规范化；`textbook` 每项至少有 `file` + (`page` 或 `section`)；`status ∈ {aligned, teacher_only, textbook_only, conflict, uncertain}`。
 - `check` 还检查重复 `claim_id`、未知 seg id、缺必填字段、既无录音也无教材依据的“空卡”；对 `aligned` 无教材引用、`high` 无教材定位等给 warning；`--strict` 时 warning 也失败。**引文校验只证明字符串存在于所指段落，不是识别正确性的证明。**
 - `outline.md` 由 claims 确定性渲染：来源覆盖、一页速览、逐章大纲、待核对与缺口。`conflict` / `uncertain` 保留在缺口区，不静默合并。
-- 可选下游（不随仓库捆绑，MIT，另行安装）：Exam Cram Coach（题驱动/变形题/判分/错题）、Smart Notes（Obsidian 笔记/闪卡/薄弱点）、teach-me-everything（单文件 HTML 学习书/模拟考）、Skill-Anything（严格引文验证/Anki）。详见 `references/study-workflow.md`。
-- 依赖：仅 Python 标准库；无模型、无网络、无新依赖。单元测试在 `tests/test_study_bridge.py`。
+- 内嵌下游（MIT 快照，见 `integrations/` 与 `THIRD_PARTY_NOTICES.md`）：Exam Cram Coach（题驱动/变形题/判分/错题）、Smart Notes（Obsidian 笔记/闪卡/薄弱点参考工作流）、teach-me-everything（单文件 HTML 学习书/模拟考）。详见 `references/study-workflow.md`。
+- 依赖：仅 Python 标准库；无模型、无网络、无新依赖。单元测试在 `tests/test_study_bridge.py` 与 `tests/test_study_pack.py`。
+
+## Study pack layer（可选，在 bridge 之后）
+
+`scripts/study_pack.py` 读取同一个 study workspace（claims + lecture-notes + manifest），校验 AI 写出的题/卡并产出多种复习材料。**它不修改 claims、转写或教材原文。**
+
+```text
+study/claims/*.jsonl + lecture-notes/*.md + outline.md
+study/questions.jsonl  ─┐
+study/flashcards.jsonl ─┤  study_pack.py check（quote 已在 bridge 校验；这里校验字段/题型/答案/claim 引用）
+study/coach-materials/ ┴─► exam   → generated/mock-exam.md, mock-exam-answers.md, mistake-log.csv
+                          ► cards  → generated/flashcards.md (Obsidian SR), anki.tsv
+                          ► notes  → generated/notes/_Index.md, _Progress.md, chNN.md
+                          ► book   → generated/book/{book.json,topics/chNN.json,index.html}
+                          ► coach  → generated/coach-course/ + exam-cram/ (coach.py setup)
+```
+
+### `questions.jsonl`（AI 拟题）
+
+每行一个 JSON 对象：`qid`（唯一）、`chapter`（与 claim 的 chapter 一致）、`claims`（非空，引用 `lec01/C001`，也接受唯一 `C001`）、`type ∈ {mcq, multi, truefalse, numeric, short}`、`q`、`answer` 或 `model`、`why`。题型字段沿用 teach-me-everything：mcq 的 `options` + 0-based `answer` + `wrong`（每项一个错误原因或 null）；multi 的 `answer` 是索引数组；truefalse 的 `answer` 是布尔；numeric 的 `answer` 是数（可选 `tolerance`/`unit`）；short 的 `model` 是参考答案（可选 `points` 评分要点数组）。可选 `hint`、`difficulty∈{easy,medium,hard}`、`marks`、`test`、`shuffle`。
+
+`check` 会拒绝重复 `qid`、非法答案索引、未知 claim 引用、缺解析等；缺 `why` 是 error（short 除外）。`exam` 的输出永远标注 **AI 拟题，不是往年真题**。
+
+### `flashcards.jsonl`
+
+每行：`card_id`（唯一）、`front`、`back`、`claims`（非空）；`chapter` 缺省时取第一条 claim 的 chapter；可选 `tags` 字符串数组。`cards` 写 `flashcards.md`（Obsidian Spaced Repetition 语法的 front / `?` / back）和 `anki.tsv`（`#separator:Tab` + HTML 字段，可直接导入 Anki）。`notes` 写 `_Index.md`、`_Progress.md`、每章 `chNN.md`，含老师原话/教材定位 callout 与 `## Flashcards` 小节。
+
+### `book`（teach-me-everything 自动基础版）
+
+`build_book_model` → `generated/book/book.json`（`meta/features/settings/order/sources`）与 `topics/chNN.json`（`id/title/summary/minutes/goals/blocks/quiz/flashcards/keyPoints`）。每个考点一组 `heading` + `text` block（老师原话、教材定位、桥接笔记、对齐状态）。它设置 `features.levels/examples/interactives=false`，所以是“基础版复习书”；可在 `book.json`/`topics/*.json` 上继续扩写三级讲解、例题、互动，再跑 `integrations/teach-me-everything/scripts/build.py <book-dir> -o index.html`。生成由内嵌的 MIT 引擎完成，模板/脚本在 `integrations/teach-me-everything/`。
+
+### `coach`（Exam Cram Coach）
+
+`study_pack.py coach --study-dir <dir> [--date YYYY-MM-DD] [--profile small|large] [--lang zh|en]`：把 `lecture-notes/*.md` 和可选 `coach-materials/` 复制到 `generated/coach-course/`，再调用内嵌 `integrations/universal-exam-cram-coach/coach.py setup <course> ...`。之后按该 skill 的循环 `next/variant/grade/mistakes/plan` 进行。`--no-setup` 只复制不初始化。再运行会保留 `exam-cram/` 里的进度。
+
+第三方快照的固定 commit、许可见 `THIRD_PARTY_NOTICES.md`，每个集成目录另有 `UPSTREAM.md`。
 
 ## 可靠性与隐私边界
 
