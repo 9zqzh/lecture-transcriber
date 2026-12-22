@@ -268,6 +268,31 @@ class TestStudyPack(unittest.TestCase):
             self.assertIn("## Config", progress)
             self.assertIn("## Gaps", progress)
 
+    def test_html_book_builds_from_claims_questions_and_cards(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            study = make_study(td)
+            put_questions(study, [question()])
+            cards = [
+                {"card_id": "F001", "front": "写回法命中时写哪里？", "back": "只写缓存。",
+                 "claims": ["lec01/C001"]},
+            ]
+            (study / "flashcards.jsonl").write_text(
+                "\n".join(json.dumps(c, ensure_ascii=False) for c in cards) + "\n", encoding="utf-8"
+            )
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                built = sp.build_html_book(study, title="测试课程")
+            index = built["index"]
+            self.assertIsNotNone(index)
+            self.assertTrue(index.is_file())
+            text = index.read_text(encoding="utf-8")
+            self.assertGreater(len(text), 100_000)
+            self.assertIn("测试课程", text)
+            self.assertIn("第1章 Cache", text)
+            self.assertIn("ch01", text)
+            self.assertTrue((study / "generated" / "book" / "book.json").is_file())
+            self.assertEqual(built["topics"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
