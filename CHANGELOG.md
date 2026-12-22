@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here. Format follows Keep a Changelog ideas; dates are ISO-8601.
 
+## [Unreleased]
+
+### Added
+
+- `scripts/study_bridge.py` (standard library only): `init` / `export` / `check` / `outline` for the optional Study Bridge. `export` reads a transcript JSON and writes time-anchored `lecture-notes/<label>.md` plus a `study_manifest.json` record without editing the transcript. `check` validates claim cards (quote verbatim in the listed segments, known seg ids, required fields, duplicate ids, status/importance enums) and warns on source inconsistencies. `outline` renders the classroom×textbook aligned outline (`outline.md`).
+- `references/study-workflow.md`: evidence boundaries, claim-card schema, quality gates, and handoff recipes for three external MIT study skills — Exam Cram Coach, Smart Notes and teach-me-everything (plus optional Skill-Anything / study-skill).
+- `templates/study/claim-cards.example.jsonl`, `templates/study/glossary.example.csv`.
+- `tests/test_study_bridge.py`: offline tests for export, overwrite guard, quote validation, warnings/strict mode, outline rendering and CLI exit codes.
+
+### Changed
+
+- `SKILL.md` description/triggers and a new optional “转写之后：复习桥接层” section; `README.md` and `docs/ARCHITECTURE.md` document the bridge. Transcription scripts and their JSON output contract are unchanged.
+
 ## [1.0.0] - 2026-12-17
 
 First public release of the reusable **Lecture Transcriber** skill.

@@ -63,6 +63,31 @@ Whisper：
 
 输出 schema 以当前代码为准；若后续增加字段，旧字段不失去含义。耗时/RTF 随机器和并发变化，不应写入任何基准断言。
 
+## Study bridge layer（可选，纯增量）
+
+`scripts/study_bridge.py` 是转写之后的**可选桥接层**，不改上面的任何转写字段或脚本。它把机器证据转成可供学习/复习 Skill 使用的“底稿”：
+
+```text
+<stem>.json (segments + start/end + id)
+        │ export                      （只读原 JSON）
+        ▼
+study/lecture-notes/<label>.md        [hh:mm:ss–hh:mm:ss] · seg N + 原文
+        │ 人工/AI 读讲稿与教材 → 写要点卡
+        ▼
+study/claims/<label>.jsonl            claim_id/chapter/topic/importance/status/
+        │ check（逐字引文 & 字段校验）    teacher_segments/quote/textbook[]/note
+        │ outline
+        ▼
+study/outline.md                      《课堂×教材对齐大纲》
+```
+
+- `study_manifest.json`（schema `lecture-transcriber.study.v1`）记录：`label`、`title`、`source_json`（相对路径）、`source_sha256`、`origin input_sha256`、`engine`、`duration_seconds`、`segment_count`、导出的 `notes_file` / `claims_file`。`--overwrite` 只替换同一 label 的派生记录，不改源 JSON。
+- 要点卡关键规则：`teacher_segments` 是原转写 `segments[].id`（整数）；`quote` 必须出现在所列 segments 的 `text` 拼接中，仅允许空白/NFKC 规范化；`textbook` 每项至少有 `file` + (`page` 或 `section`)；`status ∈ {aligned, teacher_only, textbook_only, conflict, uncertain}`。
+- `check` 还检查重复 `claim_id`、未知 seg id、缺必填字段、既无录音也无教材依据的“空卡”；对 `aligned` 无教材引用、`high` 无教材定位等给 warning；`--strict` 时 warning 也失败。**引文校验只证明字符串存在于所指段落，不是识别正确性的证明。**
+- `outline.md` 由 claims 确定性渲染：来源覆盖、一页速览、逐章大纲、待核对与缺口。`conflict` / `uncertain` 保留在缺口区，不静默合并。
+- 可选下游（不随仓库捆绑，MIT，另行安装）：Exam Cram Coach（题驱动/变形题/判分/错题）、Smart Notes（Obsidian 笔记/闪卡/薄弱点）、teach-me-everything（单文件 HTML 学习书/模拟考）、Skill-Anything（严格引文验证/Anki）。详见 `references/study-workflow.md`。
+- 依赖：仅 Python 标准库；无模型、无网络、无新依赖。单元测试在 `tests/test_study_bridge.py`。
+
 ## 可靠性与隐私边界
 
 - 推理前检查 Python 版本/依赖/ffmpeg/模型文件；`check_environment.py` 不导入大型模型，仅检查 metadata 与文件清单。
