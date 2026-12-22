@@ -293,6 +293,22 @@ class TestStudyPack(unittest.TestCase):
             self.assertTrue((study / "generated" / "book" / "book.json").is_file())
             self.assertEqual(built["topics"], 2)
 
+    def test_coach_handoff_copies_notes_and_creates_workspace(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            study = make_study(td)
+            materials = study / "coach-materials"
+            materials.mkdir()
+            (materials / "formula_sheet.md").write_text("# 公式表\\n示例公式", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = sp.main(["coach", "--study-dir", str(study), "--date", "2027-01-15", "--lang", "zh"])
+            self.assertEqual(rc, 0)
+            course = study / "generated" / "coach-course"
+            self.assertTrue((course / "lec01.md").is_file())
+            self.assertTrue((course / "formula_sheet.md").is_file())
+            self.assertTrue((course / "exam-cram" / "study_state.json").is_file())
+            self.assertTrue((course / "exam-cram" / "chapters.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
