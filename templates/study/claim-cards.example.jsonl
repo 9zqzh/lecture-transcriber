@@ -1,0 +1,3 @@
+{"claim_id":"C001","chapter":"第1章 示例章节","topic":"示例考点：A 与 B 的区别","importance":"high","status":"aligned","teacher_segments":[1,2],"quote":"把老师在这两段里说的一句连续原话逐字粘贴到这里","textbook":[{"file":"教材.pdf","page":12,"section":"1.2","quote":"教材里能支持这条要点的原句（没抄就省略 quote）"}],"note":"AI 用自己的话做的桥接解释；术语写法以教材为准"}
+{"claim_id":"C002","chapter":"第1章 示例章节","topic":"老师强调、教材没写的考点","importance":"medium","status":"teacher_only","teacher_segments":[3],"quote":"老师原话逐字粘贴到这里","textbook":[],"note":"标注为仅录音；不伪装成教材说法"}
+{"claim_id":"C003","chapter":"第2章 示例章节","topic":"听不准、待回听的考点","importance":"low","status":"uncertain","teacher_segments":[4],"quote":"保留 ASR 原样的片段（不要顺手改错字）","textbook":[{"file":"教材.pdf","page":20,"section":"2.3"}],"note":"ASR 把术语识别成 X；教材标准写法是 Y；待回听确认"}
