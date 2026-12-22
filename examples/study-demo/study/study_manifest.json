@@ -1,0 +1,30 @@
+{
+  "schema": "lecture-transcriber.study.v1",
+  "created_utc": "2026-12-22T17:34:42Z",
+  "course": {
+    "name": "示例课 · Cache 与存储层次",
+    "exam_date": "2027-01-15",
+    "scope": "第1–2章（虚构的演示用范围）",
+    "textbook": [
+      "《示例教材》第3版（虚构的演示用教材）"
+    ]
+  },
+  "lectures": [
+    {
+      "label": "lec01",
+      "title": "第1讲 Cache 写策略",
+      "source_json": "source/lecture-demo.json",
+      "source_sha256": "0f0935b1a7bcb5341dcf6b3bee090a9d72534b765a2952a6771e51130955492d",
+      "input_sha256": "demo",
+      "engine": "demo-manual-transcript",
+      "duration_seconds": 140.0,
+      "segment_count": 5,
+      "first_start": 0.0,
+      "last_end": 140.0,
+      "notes_file": "lecture-notes/lec01.md",
+      "claims_file": "claims/lec01.jsonl",
+      "exported_utc": "2026-12-22T17:34:42Z"
+    }
+  ],
+  "updated_utc": "2026-12-22T17:34:42Z"
+}

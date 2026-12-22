@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "id": "demo-cache",
+    "title": "示例课 · Cache 与存储层次",
+    "subtitle": "课堂×教材对齐 · 自动复习书（基础版）",
+    "subject": "示例课 · Cache 与存储层次",
+    "language": "zh",
+    "basedOn": "material",
+    "look": "notebook",
+    "purpose": "exam",
+    "created": "2026-12-23",
+    "disclaimer": "AI 生成的复习底稿。老师引文来自机器转写，务必对照教材和原录音；练习题是 AI 拟题，不是往年真题。",
+    "unitName": "章",
+    "glanceName": "考前速查",
+    "howTo": true
+  },
+  "features": {
+    "levels": false,
+    "examples": false,
+    "stepByStep": false,
+    "linking": false,
+    "patterns": false,
+    "interactives": false,
+    "quizzes": true,
+    "flashcards": true,
+    "test": true,
+    "glance": true,
+    "citations": false,
+    "map": false,
+    "wordsToggle": false,
+    "credit": true
+  },
+  "levels": [
+    "simple"
+  ],
+  "settings": {
+    "minExamples": 0,
+    "shuffleOptions": true
+  },
+  "order": [
+    "ch01",
+    "ch02"
+  ],
+  "sources": [
+    {
+      "id": "lec01",
+      "title": "第1讲 Cache 写策略",
+      "note": "课堂转写原文（未校订），见 study/lecture-notes/lec01.md"
+    },
+    {
+      "id": "textbook-1",
+      "title": "《示例教材》第3版（虚构的演示用教材）",
+      "note": "用户提供的教材"
+    }
+  ]
+}

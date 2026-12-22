@@ -1,0 +1,8 @@
+#separator:Tab
+#html:true
+#columns:Front	Back	Tags
+写回法何时才把数据写回主存？	仅在被替换的缓存块是脏块（已被修改）时。	study Cache 写回法
+写分配在写缺失时做什么？	先把主存块调入缓存，再在缓存中完成写入。	study Cache
+写穿法的主要代价？	每次写都同时更新缓存和主存，带宽压力更大。	study Cache
+顺序访问数组主要利用哪种局部性？	空间局部性（按块整块调入）。	study 局部性
+写回法为什么省带宽？	命中时只写缓存，不必每次写都访问主存。	study Cache

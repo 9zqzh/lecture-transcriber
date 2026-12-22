@@ -136,6 +136,8 @@ $env:PYTHONIOENCODING = "utf-8"
 - `book`：`build_book_model` 把 claims/questions/flashcards 转成 teach-me-everything JSON 再构建“基础版”自动复习书（考点 + 引文 + 题 + 闪卡 + 限时测试）；要更丰富的三级讲解/例题，扩写 `generated/book/book.json`、`topics/*.json` 后重跑内嵌 `build.py`。
 - `coach`：把 `lecture-notes/*.md` 和可选 `coach-materials/`（教材、PPT、往年题等）放进 `generated/coach-course/`，调用内嵌 Exam Cram Coach 的 `coach.py setup`。
 
+完整可打开、可重跑的端到端示例（虚构课程）见 [`examples/study-demo/README.md`](examples/study-demo/README.md)。
+
 ## 测试与自检
 
 离线单元测试只用标准库，不需要安装模型：

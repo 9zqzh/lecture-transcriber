@@ -381,15 +381,16 @@ def render_mock_exam(questions: list[dict], ctx: dict, title: str | None = None)
         "---",
         "",
     ]
+    display_order = [q for qtype in TYPE_ORDER for _, q in ordered if q.get("type") == qtype]
+    numbers = {id(q): i for i, q in enumerate(display_order, 1)}
     for qtype in TYPE_ORDER:
         group = [(idx, q) for idx, q in ordered if q.get("type") == qtype]
         if not group:
             continue
         marks = ", ".join(sorted({f"{float(q.get('_marks', 0)):g}" for _, q in group}))
         lines += [f"## {TYPE_LABEL[qtype]}（{len(group)} 题，分值 {marks}）", ""]
-        num = 0
         for idx, q in group:
-            num += 1
+            num = numbers[id(q)]
             lines.append(f"### {num}.（{float(q.get('_marks', 0)):g} 分）")
             lines.append("")
             lines.append(str(q.get("q", "")).strip())
@@ -424,14 +425,15 @@ def render_mock_answers(questions: list[dict], ctx: dict, title: str | None = No
         "> 配套 `mock-exam.md`。题目与解析均为 **AI 拟题**，不是往年真题；老师原话以原转写为准。",
         "",
     ]
+    display_order = [q for qtype in TYPE_ORDER for _, q in ordered if q.get("type") == qtype]
+    numbers = {id(q): i for i, q in enumerate(display_order, 1)}
     for qtype in TYPE_ORDER:
         group = [(idx, q) for idx, q in ordered if q.get("type") == qtype]
         if not group:
             continue
         lines += [f"## {TYPE_LABEL[qtype]}", ""]
-        num = 0
         for idx, q in group:
-            num += 1
+            num = numbers[id(q)]
             lines += [f"### {num}. 题号 {q.get('qid', '')}（{float(q.get('_marks', 0)):g} 分）", ""]
             if qtype in ("mcq", "multi"):
                 opts = q.get("options", [])
