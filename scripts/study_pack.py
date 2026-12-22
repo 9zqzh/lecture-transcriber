@@ -957,6 +957,77 @@ def cmd_book(args) -> int:
     return 0
 
 
+def coach_handoff(
+    study_dir: Path, exam_date: str | None = None, profile: str | None = None,
+    lang: str | None = None, run_setup: bool = True,
+) -> dict:
+    """Assemble a coach course folder and (by default) run coach.py setup."""
+    study_dir = Path(study_dir)
+    result = check_workspace(study_dir)
+    if result["errors"]:
+        raise StudyPackError("workspace has validation errors; fix them before coach handoff")
+    ctx = result["ctx"]
+    course = study_dir / "generated" / "coach-course"
+    course.mkdir(parents=True, exist_ok=True)
+    materials = study_dir / "coach-materials"
+    if materials.is_dir():
+        for item in materials.iterdir():
+            dest = course / item.name
+            if item.is_dir():
+                shutil.copytree(item, dest, dirs_exist_ok=True)
+            elif item.is_file():
+                shutil.copy2(item, dest)
+    copied = 0
+    notes_dir = study_dir / "lecture-notes"
+    if notes_dir.is_dir():
+        for note in sorted(notes_dir.glob("*.md")):
+            shutil.copy2(note, course / note.name)
+            copied += 1
+    if copied == 0:
+        raise StudyPackError("no lecture-notes/*.md found; export a transcript with study_bridge.py first")
+    if exam_date is None:
+        meta = ctx["manifest"].get("course", {}) if isinstance(ctx["manifest"].get("course"), dict) else {}
+        candidate = meta.get("exam_date") if isinstance(meta, dict) else None
+        if isinstance(candidate, str) and candidate.strip():
+            exam_date = candidate.strip()
+    out = {"course_dir": course, "notes": copied, "setup": None}
+    if run_setup:
+        coach = Path(__file__).resolve().parents[1] / "integrations" / "universal-exam-cram-coach" / "coach.py"
+        if not coach.is_file():
+            raise StudyPackError(f"vendored Exam Cram Coach not found: {coach}")
+        command = [sys.executable, str(coach), "setup", str(course)]
+        if exam_date:
+            command += ["--date", exam_date]
+        if profile:
+            command += ["--profile", profile]
+        if lang:
+            command += ["--lang", lang]
+        env = dict(os.environ)
+        env["PYTHONIOENCODING"] = "utf-8"
+        proc = subprocess.run(
+            command, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env
+        )
+        if proc.stdout.strip():
+            print(proc.stdout.strip())
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout or "").strip().splitlines()
+            raise StudyPackError("Exam Cram Coach setup failed: " + (" | ".join(detail[-5:]) if detail else "unknown error"))
+        out["setup"] = proc.returncode
+    return out
+
+
+def cmd_coach(args) -> int:
+    handed = coach_handoff(
+        Path(args.study_dir), exam_date=args.date, profile=args.profile,
+        lang=args.lang, run_setup=not args.no_setup,
+    )
+    print(f"Coach course folder: {handed['course_dir']} ({handed['notes']} lecture notes)")
+    if handed["setup"] == 0:
+        print("Next: use your agent with the Exam Cram Coach workflow; its state is in "
+              f"{handed['course_dir'] / 'exam-cram'}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Study pack: validate and render mock exams, flashcards, notes and an HTML study book from a lecture-transcriber study workspace."
@@ -987,6 +1058,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--book-id", default=None)
     p.add_argument("--no-build", action="store_true", help="only write book.json/topics; do not run the HTML build")
     p.set_defaults(func=cmd_book)
+    p = sub.add_parser("coach", help="prepare an Exam Cram Coach course folder and run its setup")
+    p.add_argument("--study-dir", required=True)
+    p.add_argument("--date", default=None, help="exam date YYYY-MM-DD (default: study_manifest course.exam_date)")
+    p.add_argument("--profile", choices=("small", "large"), default=None)
+    p.add_argument("--lang", choices=("zh", "en"), default=None)
+    p.add_argument("--no-setup", action="store_true", help="copy the course folder but do not run coach.py setup")
+    p.set_defaults(func=cmd_coach)
     return parser
 
 
