@@ -6,10 +6,11 @@
 
 - **`lecture-transcriber`**：本地转写、时间戳、原始稿、证据边界。**不把原始转写改成总结。**
 - **Study Bridge（本仓库的 `scripts/study_bridge.py` + 模板）**：导出带时间锚点的讲稿 → 校验“课堂要点卡”的引文 → 渲染《课堂×教材对齐大纲》。
-- **三个外部学习/复习 Skill（不随本仓库分发，需要时另行安装）**：
-  - [Exam Cram Coach](https://github.com/ZeKaiNie/universal-examprep-skill)：以题带讲、变形题、判分、错题本、计划、小抄（MIT）。
-  - [Smart Notes](https://github.com/OnePathToFreedom/smart-notes-skill)：把 transcript 沉淀成 Obsidian 笔记 + `_Index/_Progress` + 闪卡/薄弱点（MIT）。
-  - [teach-me-everything](https://github.com/atharva557/teach-me-everything)：把大纲变成单文件交互 HTML 学习书（三级讲解、例题、章测、闪卡、限时模拟考）（MIT）。
+- **Study Pack（`scripts/study_pack.py` + `integrations/` 内嵌 MIT 快照）**：校验 AI 写的题与卡，渲染模拟卷/答案、Obsidian 闪卡与 Anki TSV、Obsidian 笔记骨架、单文件 HTML 复习书，并把课程材料交给 Exam Cram Coach。
+- 三件套已内嵌（来源/commit/许可见 `THIRD_PARTY_NOTICES.md`，各目录另有 `UPSTREAM.md`）：
+  - [Exam Cram Coach](https://github.com/ZeKaiNie/universal-examprep-skill) — `integrations/universal-exam-cram-coach/`：以题带讲、变形题、判分、错题本、计划、小抄。
+  - [Smart Notes](https://github.com/OnePathToFreedom/smart-notes-skill) — `integrations/smart-notes/`：transcript → Obsidian 笔记 + `_Index/_Progress` + 闪卡/薄弱点（参考工作流）。
+  - [teach-me-everything](https://github.com/atharva557/teach-me-everything) — `integrations/teach-me-everything/`：JSON → 单文件交互 HTML 学习书引擎（本仓库用它的 `build.py`）。
 
 > 本工作流只负责“**把老师的要点可靠地抽出来、和教材对上、并让下游材料能回到证据**”。它不代替教材阅读，也不保证 ASR 识别正确。引文校验只证明“这段文字出现在所列转写段里”，**不证明识别无误**。
 
@@ -35,6 +36,10 @@
     lec02.jsonl
   outline.md                   # outline 生成：《课堂×教材对齐大纲》
   proofread/                   # 可选：校订稿另存
+  questions.jsonl              # AI 拟题：qid/chapter/claims/type/q/answer/why…
+  flashcards.jsonl             # 闪卡：card_id/claims/front/back
+  coach-materials/             # 可选：放进 Coach 课程夹的教材/PPT/往年题
+  generated/                   # exam / cards / notes / book / coach-course 的产物
 ```
 
 `<label>` 用短 ASCII 名（推荐 `lec01`, `lec02`…，按讲课顺序），不要含路径分隔符。
@@ -58,11 +63,20 @@ $env:PYTHONIOENCODING = "utf-8"
 
 # 校验通过后：渲染课堂×教材对齐大纲
 & $py "$skill\scripts\study_bridge.py" outline --study-dir "<study-dir>"
+
+# 写完 questions.jsonl / flashcards.jsonl 后（可只做其中几步）
+& $py "$skill\scripts\study_pack.py" check --study-dir "<study-dir>"
+& $py "$skill\scripts\study_pack.py" exam  --study-dir "<study-dir>"
+& $py "$skill\scripts\study_pack.py" cards --study-dir "<study-dir>"
+& $py "$skill\scripts\study_pack.py" notes --study-dir "<study-dir>"
+& $py "$skill\scripts\study_pack.py" book  --study-dir "<study-dir>"
+& $py "$skill\scripts\study_pack.py" coach --study-dir "<study-dir>" --date 2027-01-15
 ```
 
 - 重新导出同名 label 需要 `--overwrite`；会更新该讲记录，但不会碰原始 `<stem>.json`。
 - `check` 的退出码：`0` 通过；`1` 有错误；`2` 工作区/参数问题（例如缺 manifest）。`--strict` 时警告也算失败。`--label lec01` 可只看一讲。
 - `outline` 默认写 `<study-dir>\outline.md`（可 `--out <file>`）；有 error 时拒绝渲染。
+- `study_pack.py` 的 `check` 同样 0 通过 / 1 校验失败 / 2 工作区问题；`exam/cards/notes/book/coach` 遇到 error 会拒绝生成。`--out-dir` 可改 `generated/` 的位置。
 - 所有路径用引号包住，避免中文/空格路径出错。输出读不懂先看 `check` 的 `ERROR:` / `WARN:` 行。
 
 ## 3. 分步操作
@@ -131,18 +145,55 @@ $env:PYTHONIOENCODING = "utf-8"
 
 交付前自问：所有 `high` 是否都有教材定位或明确 `note` 说明？`conflict` / `uncertain` 是否如实告诉用户？有没有把机器原文经过自己脑补后写成引号里的“老师原话”？有没有编造页码？
 
-### 3.6 交给下游三个技能
+### 3.6 Study Pack：模拟题、闪卡、笔记、HTML 学习书
 
-`outline.md` 是共同底稿；根据用户要的最终形态，选择：
+`outline.md` 通过后，写两个 JSONL（每行一个 JSON 对象，UTF-8，不要代码围栏）。它们是 **AI 编写的练习题/闪卡（不是真题）**，每条必须挂回 claim。可只写其中一个。
 
-| 用户要 | 用（外部 skill） | 交接方式 |
+**`study/questions.jsonl`** — 至少覆盖所有 `importance: high` 的要点：
+
+- 必填：`qid`（唯一）、`chapter`（与所链 claim 的 chapter 一致）、`claims`（非空，如 `["lec01/C001"]`；唯一时也可写 `"C001"`）、`type`、`q`。
+- `type` 沿用 teach-me-everything：`mcq`（`options`≥2 + 0-based `answer` 索引 + 可选 `wrong`：每项一个错误原因/null，长度同 options）、`multi`（`answer` 为索引数组）、`truefalse`（`answer` 为 true/false）、`numeric`（`answer` 为数字，可选 `tolerance`/`unit`）、`short`（`model` 参考答案，可选 `points` 评分要点数组）。
+- 非 `short` 题要有 `why` 解析（或 `solution` 步骤数组）；short 的 `model` 必须非空。可选 `difficulty∈{easy,medium,hard}`、`hint`、`marks`、`test`、`shuffle`。
+- 例：`{"qid":"Q001","chapter":"第1章 Cache","claims":["lec01/C001"],"type":"mcq","q":"…","options":["…","…","…","…"],"answer":1,"why":"…","wrong":["…",null,"…","…"],"difficulty":"medium"}`
+- 有往年题就照它的题型/难度仿写，并写明“风格参考”；不要声称是原题或押题。
+
+**`study/flashcards.jsonl`**：`card_id`（唯一）、`front`、`back`、`claims`（非空）；`chapter` 可省略（取第一条 claim 的 chapter）；可选 `tags` 字符串数组。每张卡只问一个点。
+
+```powershell
+& $py "$skill\scripts\study_pack.py" check --study-dir "<study-dir>"      # 题+卡 校验；error 先修
+& $py "$skill\scripts\study_pack.py" exam  --study-dir "<study-dir>"      # 模拟卷+答案+错题表
+& $py "$skill\scripts\study_pack.py" cards --study-dir "<study-dir>"      # Obsidian 闪卡 + Anki TSV
+& $py "$skill\scripts\study_pack.py" notes --study-dir "<study-dir>"      # Obsidian 笔记骨架
+& $py "$skill\scripts\study_pack.py" book  --study-dir "<study-dir>"      # 单文件 HTML 学习书
+& $py "$skill\scripts\study_pack.py" coach --study-dir "<study-dir>" --date 2027-01-15
+```
+
+| 命令 | 产物（默认在 `study/generated/`） | 说明 |
 |---|---|---|
-| 交互式 HTML 学习书 + 章测 + 闪卡 + 限时模拟考 | [teach-me-everything](https://github.com/atharva557/teach-me-everything) | 用大纲和教材写它的 `book.json` + `topics/*.json`，引用处保留 `lec01 [00:00:00–…]` / 教材页码；`python scripts/build.py <book-dir>` 生成单文件 HTML。先读它的 `SKILL.md` 和 `references/content-schema.md` |
-| 按题讲、变式题、判分、错题本、小抄 | [Exam Cram Coach](https://github.com/ZeKaiNie/universal-examprep-skill) | 建立课程资料夹：`lecture-notes/*.md`（文件名建议含 `lec01`/`第1讲` 等可被识别的章号）+ 教材/PPT/作业/往年卷/公式表；`python coach.py setup <folder> --date YYYY-MM-DD`，随后按它的 SKILL 循环 `next` / `variant` / `grade` / `mistakes` / `plan` |
-| 多讲次持续沉淀 Obsidian 笔记、查漏、闪卡 | [OnePathToFreedom/smart-notes-skill](https://github.com/OnePathToFreedom/smart-notes-skill) | 把带时间锚点的讲稿/校对稿作为 transcript 输入；按它的 `_Index.md`、`_Progress.md`、每主题笔记与 flashcards 模板写；每条要点回链 `lec01 @ [hh:mm:ss]` |
-| 需要“逐字引文”硬校验 / Anki 导出 | [SYuan03/Skill-Anything](https://github.com/SYuan03/Skill-Anything)（可选） | 用它的 `validate_pack.py --strict` 校验学习包 JSON 的 verbatim excerpt；可导出 Anki TSV / 单文件 HTML / SM-2 |
+| `check` | 终端报告，退出码 0/1/2 | 查重复 `qid/card_id`、非法 answer 索引、未知 claim、缺解析、`wrong` 长度等；警告会提示哪些 high 考点还没有题 |
+| `exam` | `mock-exam.md`、`mock-exam-answers.md`、`mistake-log.csv` | 卷首标 **AI 拟题，不是往年真题**；答案卷含解析、错分项原因、评分要点、对应要点卡、错题复盘表 |
+| `cards` | `flashcards.md`、`anki.tsv` | `flashcards.md` 用 Obsidian Spaced Repetition 的 front / `?` / back 语法；`anki.tsv` 是带 `#separator:Tab` 的 Anki 导入文件 |
+| `notes` | `notes/_Index.md`、`_Progress.md`、`chNN.md` | Smart Notes 风格的 Obsidian 骨架：老师原话/教材定位 callout、`## Flashcards`、待核对 gap；可继续手写补充 |
+| `book` | `book/book.json`、`topics/chNN.json`、`index.html` | 先把 claims/questions/flashcards 自动转成 teach-me-everything book 再构建“基础版”：按章考点 + 引文 + 题 + 闪卡 + 限时测试，单文件可离线。 |
+| `coach` | `coach-course/` + `coach-course/exam-cram/` | 把 `lecture-notes/*.md` 和可选 `coach-materials/`（教材、PPT、往年题、作业、公式表）复制过去并调用内嵌 Exam Cram Coach `coach.py setup`。之后按它 SKILL 的 `next/variant/grade/mistakes/plan` 循环；`--no-setup` 只复制。 |
 
-这些外部 Skill 的脚本、许可、安装方式以各自仓库为准（主选三个与 Skill-Anything 均为 MIT；如果复制其代码/模板，请保留版权与许可文本）。不要让外部 Skill 改写本仓库的原始转写。
+后续增强：
+
+- `book` 生成的是**基础版**（`features.levels/examples/interactives=false`）。要三级讲解/分步例题/交互演示，读 `integrations/teach-me-everything/references/content-schema.md`，扩写 `generated/book/book.json` 与 `topics/*.json` 后运行 `integrations/teach-me-everything/scripts/build.py <book-dir> -o <book-dir>/index.html`。不要手改生成出来的 `index.html`。
+- `coach` 的课程夹可随时把教材/PPT/作业/往年卷放进 `study/coach-materials/` 后再跑一次（或直接放 `generated/coach-course/`）；`exam-cram/` 的学习进度会保留。
+- `notes` 是自动骨架；要更聪明的增量笔记/自适应闪卡，可按 `integrations/smart-notes/SKILL.md` 的人工流程，在大纲和已有笔记上扩写。
+- `exam`/`book` 里的题目全是 **AI 拟题**，不是往年真题；高重要度考点没有题时 `check` 会 WARN，交付前补齐或向用户说明。
+- 可选（未内嵌）：Skill-Anything 的 `validate_pack.py --strict` 做 verbatim excerpt 硬校验/Anki；study-skill 做 FSRS 长期复习。
+
+### 3.7 三件套怎么用（已内嵌）
+
+| 用途 | 内嵌位置 | 怎么用 |
+|---|---|---|
+| 题驱动训练 | `integrations/universal-exam-cram-coach/` | `study_pack.py coach` 建课程夹并 setup；之后按它的 SKILL 用 `next` / `variant` / `grade` / `mistakes` / `plan` / `cheatsheet` |
+| Obsidian 笔记 | `integrations/smart-notes/` | 先看 `study_pack.py notes` 写出的骨架；需要增量/自适应闪卡时按它的 SKILL 扩写（`_Index.md` / `_Progress.md` / flashcards 语法） |
+| HTML 学习书 | `integrations/teach-me-everything/` | `study_pack.py book` 自动生成基础版；要三级讲解/例题/互动，扩写 `generated/book/topics/*.json` 后跑内嵌 `scripts/build.py` |
+
+所有内嵌快照的固定 commit、上游链接与许可见 `THIRD_PARTY_NOTICES.md`；每个集成的 `UPSTREAM.md` 有说明。不要让任何下游改写原始转写或 `claims/`。
 
 ## 4. 交付时怎么说
 
@@ -151,12 +202,12 @@ $env:PYTHONIOENCODING = "utf-8"
 - 说明“要点卡的老师引文已对照原始转写逐字校验；ASR 可能仍有同音错字；教材定位来自你提供的教材版本”。
 - 如果后续要生成模拟题：明确标注“AI 拟题，非往年真题”，并写明对应考点/时间锚点。
 
-## 5. 外部技能链接（再次核对）
+## 5. 来源与边界
 
-- Exam Cram Coach — <https://github.com/ZeKaiNie/universal-examprep-skill>
-- Smart Notes — <https://github.com/OnePathToFreedom/smart-notes-skill>
-- teach-me-everything — <https://github.com/atharva557/teach-me-everything>
-- Skill-Anything（可选）— <https://github.com/SYuan03/Skill-Anything>
-- study-skill / FSRS（可选、适合长期复习）— <https://github.com/mordor-forge/study-skill>
+- 内嵌快照（MIT，固定 commit 见 `THIRD_PARTY_NOTICES.md`）：
+  - Exam Cram Coach — <https://github.com/ZeKaiNie/universal-examprep-skill> → `integrations/universal-exam-cram-coach/`
+  - Smart Notes — <https://github.com/OnePathToFreedom/smart-notes-skill> → `integrations/smart-notes/`
+  - teach-me-everything — <https://github.com/atharva557/teach-me-everything> → `integrations/teach-me-everything/`
+- 仅作为可选参考、未内嵌：Skill-Anything — <https://github.com/SYuan03/Skill-Anything>；study-skill（FSRS，长期复习）— <https://github.com/mordor-forge/study-skill>；exam-review-helper（扫描教材）— <https://github.com/daxueren666/exam-review-helper>。
 
-本工作流只使用标准库脚本；不发送录音、转写或教材文本到网络。外部 Skill 自身的网络行为以它们文档为准。
+本工作流的标准库脚本不联网，不把录音、转写或教材文本发到网络。内嵌的 teach-me-everything 模板默认从 CDN 载入 KaTeX；断网学习可由用户自行准备 KaTeX dist 并按其 `--offline` 说明内嵌。Exam Cram Coach 是本地 Python 标准库、离线运行。
