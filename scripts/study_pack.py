@@ -747,6 +747,216 @@ def cmd_notes(args) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------
+# HTML study book (teach-me-everything engine)
+# --------------------------------------------------------------------------
+
+TME_QUESTION_KEYS = {
+    "type", "q", "options", "answer", "wrong", "why", "hint", "note", "solution",
+    "marks", "test", "shuffle", "code", "lang", "difficulty", "tolerance", "unit",
+    "model", "points",
+}
+
+
+def _literal(text: Any) -> str:
+    """Escape a literal dollar so the teach-me-everything math checker accepts it."""
+    return str(text).replace("$", "\\$")
+
+
+def _tme_question(q: dict) -> dict:
+    out = {k: v for k, v in q.items() if k in TME_QUESTION_KEYS}
+    return out
+
+
+def build_book_model(result: dict, title: str | None = None, book_id: str | None = None) -> dict:
+    """Create a valid teach-me-everything book model from claims + questions + flashcards."""
+    ctx = result["ctx"]
+    claims = ctx["claims"]
+    if not claims:
+        raise StudyPackError("no claim cards found; write claims/*.jsonl before building a book")
+    manifest = ctx["manifest"]
+    course = manifest.get("course", {}) if isinstance(manifest.get("course"), dict) else {}
+    name = title or course.get("name") or "课程复习"
+    chapters = list(ctx["chapters"])
+    chapter_ids = {chapter: f"ch{i:02d}" for i, chapter in enumerate(chapters, 1)}
+    questions_by_chapter: dict[str, list[dict]] = {}
+    for q in result["questions"]:
+        questions_by_chapter.setdefault(str(q.get("chapter", "")), []).append(q)
+    cards_by_chapter: dict[str, list[dict]] = {}
+    for card in result["flashcards"]:
+        cards_by_chapter.setdefault(str(card.get("chapter", "")), []).append(card)
+    claims_by_chapter: dict[str, list[dict]] = {}
+    for claim in claims:
+        claims_by_chapter.setdefault(str(claim.get("chapter", "")), []).append(claim)
+
+    sources: list[dict] = []
+    for record in manifest.get("lectures", []):
+        if isinstance(record, dict) and record.get("label"):
+            sources.append({
+                "id": str(record["label"]),
+                "title": str(record.get("title") or record["label"]),
+                "note": f"课堂转写原文（未校订），见 study/lecture-notes/{record['label']}.md",
+            })
+    textbooks = course.get("textbook", []) if isinstance(course.get("textbook"), list) else []
+    for i, book in enumerate(textbooks, 1):
+        if isinstance(book, dict):
+            sources.append({
+                "id": f"textbook-{i}",
+                "title": str(book.get("title") or book.get("file") or f"教材 {i}"),
+                "note": "用户提供的教材（见 study_manifest.json）",
+            })
+        else:
+            sources.append({"id": f"textbook-{i}", "title": str(book), "note": "用户提供的教材"})
+
+    topics: list[dict] = []
+    generated: list[dict] = []
+    for chapter in chapters:
+        tid = chapter_ids[chapter]
+        chapter_claims = claims_by_chapter.get(chapter, [])
+        blocks: list[dict] = []
+        for claim in chapter_claims:
+            imp = sb.IMPORTANCE_LABEL.get(claim.get("importance"), claim.get("importance", ""))
+            blocks.append({"type": "heading", "text": f"{claim.get('topic', '')}（重要度：{imp}）"})
+            parts: list[str] = []
+            if claim.get("teacher_segments") and claim.get("quote"):
+                segs = ", ".join(str(x) for x in claim.get("teacher_segments", []))
+                parts.append(
+                    f"**老师原话**（{_claim_anchor(claim)} · {claim.get('_label', '')} · seg {segs}）：\n\n"
+                    f"> {_literal(str(claim['quote']).strip()).replace(chr(10), ' ')}"
+                )
+            refs = claim.get("textbook", []) if isinstance(claim.get("textbook"), list) else []
+            for ref in refs:
+                if not isinstance(ref, dict):
+                    continue
+                location = f"《{_literal(ref.get('file', ''))}》"
+                if ref.get("page") not in (None, ""):
+                    location += f" p.{ref['page']}"
+                if ref.get("section"):
+                    location += f" §{ref['section']}"
+                if ref.get("quote"):
+                    location += f" — “{_literal(ref['quote']).replace(chr(10), ' ')}”"
+                parts.append(f"**教材定位**：{location}")
+            if claim.get("note"):
+                parts.append("**桥接笔记**：" + str(claim["note"]).strip())
+            parts.append(f"**对齐状态**：{sb.STATUS_LABEL.get(claim.get('status'), claim.get('status', ''))}")
+            blocks.append({"type": "text", "text": "\n\n".join(parts)})
+        quiz = [_tme_question(q) for q in questions_by_chapter.get(chapter, [])]
+        cards = [{"front": str(c.get("front", "")), "back": str(c.get("back", ""))}
+                 for c in cards_by_chapter.get(chapter, [])]
+        topic = {
+            "id": tid,
+            "title": chapter,
+            "summary": f"共 {len(chapter_claims)} 个考点，其中高重要度 "
+                       f"{sum(1 for c in chapter_claims if c.get('importance') == 'high')} 个。",
+            "minutes": max(5, len(chapter_claims) * 4),
+            "goals": [f"复习并自测本章 {len(chapter_claims)} 个考点"],
+            "blocks": blocks,
+            "quiz": quiz,
+            "flashcards": cards,
+            "keyPoints": [
+                f"**{c.get('topic', '')}**（{sb.IMPORTANCE_LABEL.get(c.get('importance'), '')}）"
+                for c in chapter_claims
+            ],
+        }
+        topics.append(topic)
+        generated.append({"id": tid, "file": f"topics/{tid}.json"})
+
+    has_quiz = bool(result["questions"])
+    has_cards = bool(result["flashcards"])
+    slug = re.sub(r"[^a-z0-9]+", "-", (book_id or "lecture-study").lower()).strip("-") or "lecture-study"
+    book = {
+        "meta": {
+            "id": slug,
+            "title": str(name),
+            "subtitle": "课堂×教材对齐 · 自动复习书（基础版）",
+            "subject": str(course.get("name") or str(name)),
+            "language": "zh",
+            "basedOn": "material",
+            "look": "notebook",
+            "purpose": "exam",
+            "created": date.today().isoformat(),
+            "disclaimer": "AI 生成的复习底稿。老师引文来自机器转写，务必对照教材和原录音；练习题是 AI 拟题，不是往年真题。",
+            "unitName": "章",
+            "glanceName": "考前速查",
+            "howTo": True,
+        },
+        "features": {
+            "levels": False,
+            "examples": False,
+            "stepByStep": False,
+            "linking": False,
+            "patterns": False,
+            "interactives": False,
+            "quizzes": has_quiz,
+            "flashcards": has_cards,
+            "test": has_quiz,
+            "glance": True,
+            "citations": False,
+            "map": False,
+            "wordsToggle": False,
+            "credit": True,
+        },
+        "levels": ["simple"],
+        "settings": {"minExamples": 0, "shuffleOptions": True},
+        "order": [t["id"] for t in topics],
+        "sources": sources,
+    }
+    if not has_quiz:
+        book["settings"]["shuffleOptions"] = False
+    return {"book": book, "topics": topics}
+
+
+def build_html_book(
+    study_dir: Path, out_dir: Path | None = None, title: str | None = None,
+    book_id: str | None = None, run_build: bool = True,
+) -> dict:
+    result = check_workspace(study_dir)
+    if result["errors"]:
+        raise StudyPackError("workspace has validation errors; fix them before building the HTML book")
+    model = build_book_model(result, title=title, book_id=book_id)
+    book_dir = Path(out_dir) if out_dir else Path(study_dir) / "generated" / "book"
+    topics_dir = book_dir / "topics"
+    topics_dir.mkdir(parents=True, exist_ok=True)
+    # remove stale topic files we previously generated (keep unrelated user files)
+    for stale in topics_dir.glob("ch*.json"):
+        if stale.name not in {Path(t["file"]).name for t in model["topics"]}:
+            stale.unlink()
+    _atomic_write(book_dir / "book.json", json.dumps(model["book"], ensure_ascii=False, indent=2) + "\n")
+    for topic in model["topics"]:
+        _atomic_write(book_dir / "topics" / f"{topic['id']}.json",
+                      json.dumps(topic, ensure_ascii=False, indent=2) + "\n")
+    out = {"book_dir": book_dir, "index": None, "topics": len(model["topics"])}
+    if run_build:
+        builder = Path(__file__).resolve().parents[1] / "integrations" / "teach-me-everything" / "scripts" / "build.py"
+        if not builder.is_file():
+            raise StudyPackError(f"teach-me-everything builder not found: {builder}")
+        env = dict(os.environ)
+        env["PYTHONIOENCODING"] = "utf-8"
+        index = book_dir / "index.html"
+        proc = subprocess.run(
+            [sys.executable, str(builder), str(book_dir), "-o", str(index)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+        )
+        if proc.stdout.strip():
+            print(proc.stdout.strip())
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout or "").strip().splitlines()
+            raise StudyPackError("teach-me-everything build failed: " + (" | ".join(detail[-6:]) if detail else "unknown error"))
+        out["index"] = index
+    return out
+
+
+def cmd_book(args) -> int:
+    built = build_html_book(
+        Path(args.study_dir), Path(args.out_dir) if args.out_dir else None,
+        args.title, args.book_id, run_build=not args.no_build,
+    )
+    print(f"Wrote {built['book_dir'] / 'book.json'} ({built['topics']} chapters)")
+    if built["index"] is not None:
+        print(f"Wrote {built['index']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Study pack: validate and render mock exams, flashcards, notes and an HTML study book from a lecture-transcriber study workspace."
@@ -770,6 +980,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--study-dir", required=True)
     p.add_argument("--out-dir", default=None)
     p.set_defaults(func=cmd_notes)
+    p = sub.add_parser("book", help="build an interactive single-file HTML study book (teach-me-everything)")
+    p.add_argument("--study-dir", required=True)
+    p.add_argument("--out-dir", default=None)
+    p.add_argument("--title", default=None)
+    p.add_argument("--book-id", default=None)
+    p.add_argument("--no-build", action="store_true", help="only write book.json/topics; do not run the HTML build")
+    p.set_defaults(func=cmd_book)
     return parser
 
 
