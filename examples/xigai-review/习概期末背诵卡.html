@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>习概期末 · 背诵卡</title>
+<style>
+:root{--ink:#2c241d;--muted:#7a6a5a;--paper:#f7f0e4;--card:#fffdf8;--red:#8e2424;--gold:#bf8a3c;--line:#e5d6c0;}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#f9f3e8,#efe5d5);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 72px}
+.hero{padding:26px 4px 12px} .eyebrow{letter-spacing:.18em;color:var(--red);font-weight:700;font-size:13px}
+h1{margin:.18em 0 .15em;font-size:clamp(26px,4vw,42px);letter-spacing:.03em;color:#3d1c17}
+.hero p{color:var(--muted);margin:4px 0;font-size:14.5px}
+.bar{position:sticky;top:0;z-index:5;background:rgba(247,240,228,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:16px 0 20px}
+.bar .inner{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--gold)} button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.stats{margin-left:auto;color:var(--muted);font-size:14px} .stats b{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 17px 14px;box-shadow:0 4px 16px rgba(92,60,30,.07);display:flex;flex-direction:column;min-height:210px}
+.meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)} .tag{padding:1px 7px;border-radius:99px;background:#f1e4cb;color:#7a4b19} .tag.key{background:#f6dada;color:var(--red)} .stars{color:#c18a32;letter-spacing:.05em} .cid{margin-left:auto;font-family:Consolas,monospace}
+.q{font-size:16.5px;font-weight:700;margin:12px 0 10px}
+.a{display:none;border-top:1px dashed var(--line);padding-top:10px;font-size:14.5px;white-space:pre-line} .a.show{display:block}
+.tip{display:none;color:var(--muted);font-size:12.5px;margin-top:8px} .a.show + .tip{display:block}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:13px;align-items:center;flex-wrap:wrap}
+.actions .know{margin-left:auto}
+.card.known{border-color:var(--gold);background:#fffaf0} .card.known::after{content:"✓ 已掌握";float:right;color:#6e7a2e;font-size:12px}
+.empty{grid-column:1/-1;padding:48px;text-align:center;color:var(--muted)}
+@media print{.bar,.actions,.hero p{display:none}.card{break-inside:avoid;box-shadow:none}.a{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">习近平新时代中国特色社会主义思想概论 · FINALS</div>
+  <h1>期末背诵卡</h1>
+  <p>遮住答案自测 → 会不会 → 收藏薄弱卡。共 61 张，来自老师划重点与《思政课期末复习串讲》。</p>
+</header>
+<div class="bar"><div class="inner">
+  <select id="chapter" aria-label="按章节筛选"></select>
+  <label><input type="checkbox" id="onlyNew"> 只看未掌握</label>
+  <button id="shuffle">打乱顺序</button>
+  <button id="reset">重置进度</button>
+  <div class="stats"><b id="knownCount">0</b> / 61 已掌握</div>
+</div></div>
+<main id="grid" class="grid"></main>
+</div>
+<script type="application/json" id="cardData">[{"id": "D01", "chapter": "导论", "tag": "了解", "star": 2, "front": "新时代伟大变革的 13 个方面成就是哪些？", "back": "坚持党的全面领导、全面从严治党、经济建设、全面深化改革开放、政治建设、全面依法治国、文化建设、社会建设、生态文明建设、国防和军队建设、维护国家安全、坚持“一国两制”和推进祖国统一、外交工作。", "tip": "按“党的领导—经济—政治法治—文化社会生态—国防安全统一外交”串记"}, {"id": "D02", "chapter": "导论", "tag": "了解", "star": 2, "front": "马克思主义中国化时代化的“魂脉”和“根脉”分别是什么？", "back": "魂脉＝马克思主义；根脉＝中华优秀传统文化。", "tip": "马克思主义是魂，中华优秀传统文化是根"}, {"id": "D03", "chapter": "导论", "tag": "了解", "star": 2, "front": "“两个确立”是什么？其决定性意义怎么表述？", "back": "两个确立：确立习近平同志党中央的核心、全党的核心地位，确立习近平新时代中国特色社会主义思想的指导地位。决定性意义：是新时代党和国家事业取得历史性成就、发生历史性变革的决定性因素，是党和人民应对一切不确定性的最大底气。"}, {"id": "K1-01", "chapter": "第一章", "tag": "了解", "star": 1, "front": "我国发展新的历史方位是什么？", "back": "中国特色社会主义进入新时代，这是我国发展新的历史方位（党的十八大以来）。"}, {"id": "K1-02", "chapter": "第一章", "tag": "了解", "star": 1, "front": "党和人民历经千辛万苦取得的“根本成就”是什么？", "back": "中国特色社会主义；它是实现中华民族伟大复兴的必由之路。"}, {"id": "K1-03", "chapter": "第一章", "tag": "掌握", "star": 3, "front": "新时代我国社会主要矛盾是什么？", "back": "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。", "tip": "关键词：需要、发展；不要背成旧表述"}, {"id": "K1-04", "chapter": "第一章", "tag": "了解", "star": 2, "front": "“五位一体”总体布局包括哪五个方面？", "back": "经济建设、政治建设、文化建设、社会建设、生态文明建设。"}, {"id": "K2-01", "chapter": "第二章", "tag": "了解", "star": 2, "front": "全面建成社会主义现代化强国的“两步走”战略安排是什么？", "back": "第一步：2020 年到 2035 年，基本实现社会主义现代化；第二步：2035 年到本世纪中叶，建成富强民主文明和谐美丽的社会主义现代化强国。", "tip": "主要记 2035 年节点"}, {"id": "K2-02", "chapter": "第二章", "tag": "了解", "star": 2, "front": "中国式现代化的五个中国特色是什么？", "back": "人口规模巨大；全体人民共同富裕；物质文明和精神文明相协调；人与自然和谐共生；走和平发展道路。", "tip": "人口—富裕—文明—生态—和平"}, {"id": "K2-03", "chapter": "第二章", "tag": "了解", "star": 1, "front": "推进中国式现代化要正确处理哪一对关系？", "back": "效率与公平的关系：既要做大蛋糕，也要分好蛋糕。"}, {"id": "K3-01", "chapter": "第三章", "tag": "了解", "star": 2, "front": "最高政治原则是什么？中国特色社会主义制度的最大优势是什么？", "back": "最高政治原则：坚持党中央集中统一领导。最大优势：中国共产党领导。", "tip": "一个“最高原则”，一个“最大优势”，别混"}, {"id": "K3-02", "chapter": "第三章", "tag": "了解", "star": 1, "front": "党在各项事业中发挥什么作用？", "back": "总揽全局、协调各方。"}, {"id": "K3-03", "chapter": "第三章", "tag": "了解", "star": 2, "front": "“四个意识”指什么？", "back": "政治意识、大局意识、核心意识、看齐意识。"}, {"id": "K3-04", "chapter": "第三章", "tag": "掌握", "star": 3, "front": "健全党中央对重大工作的领导体制，关键词有哪些？", "back": "是加强党的全面领导的制度安排、实现党的全面领导的直接体现；是党的优良传统和宝贵经验；建立健全决策议事协调机构、完善领导体制；完善中央重大决策部署落实机制。"}, {"id": "K4-01", "chapter": "第四章", "tag": "了解", "star": 1, "front": "谁是党的工作的最高裁决者和最终评判者？", "back": "人民。"}, {"id": "K4-02", "chapter": "第四章", "tag": "掌握", "star": 3, "front": "全面落实以人民为中心的发展思想，有哪三个小标题？", "back": "坚持和贯彻党的群众路线；把为人民造福的事情真正办好办实；推动全体人民共同富裕取得更为明显的实质性进展。"}, {"id": "K5-01", "chapter": "第五章", "tag": "了解", "star": 2, "front": "什么是决定当代中国命运的关键一招？", "back": "改革开放。"}, {"id": "K5-02", "chapter": "第五章", "tag": "掌握", "star": 3, "front": "为什么说改革开放是我们前进的重要法宝？（三句）", "back": "改革开放是坚持和发展中国特色社会主义的必由之路；全面深化改革开放是完成新时代目标任务的必然要求；中国要前进，就要全面深化改革开放，除了全面深化改革开放，别无他途。"}, {"id": "K5-03", "chapter": "第五章", "tag": "掌握", "star": 3, "front": "全面深化改革的总目标是什么？两句分别管什么？", "back": "完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化。前一句规定根本方向，后一句明确鲜明指向和时代要求。"}, {"id": "K5-04", "chapter": "第五章", "tag": "掌握", "star": 3, "front": "“将改革开放进行到底”的三个小标题是什么？", "back": "改革开放永无止境；坚定不移把全面深化改革引向深入；坚定不移扩大高水平对外开放。", "tip": "改革→全面深化改革→对外开放"}, {"id": "K6-01", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "新发展理念有哪五个？", "back": "创新、协调、绿色、开放、共享。", "tip": "创新动力、协调平衡、绿色共生、开放联动、共享公平"}, {"id": "K6-01a", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "创新在新发展理念中的地位和解决的问题？", "back": "创新是引领发展的第一动力，解决发展动力问题。"}, {"id": "K6-01b", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "协调在新发展理念中的地位和解决的问题？", "back": "协调是持续健康发展的内在要求，解决发展不平衡问题。"}, {"id": "K6-01c", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "绿色在新发展理念中的地位和解决的问题？", "back": "绿色是永续发展的必要条件和人民对美好生活追求的重要体现，解决人与自然和谐共生问题。"}, {"id": "K6-01d", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "开放在新发展理念中的地位和解决的问题？", "back": "开放是国家繁荣发展的必由之路，解决发展内外联动问题。"}, {"id": "K6-01e", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "共享在新发展理念中的地位和解决的问题？", "back": "共享是中国特色社会主义的本质要求，解决社会公平正义问题。"}, {"id": "K6-02", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "社会主义基本经济制度包括哪三块？", "back": "公有制为主体、多种所有制经济共同发展；按劳分配为主体、多种分配方式并存；社会主义市场经济体制。"}, {"id": "K6-03", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "加快构建新发展格局的三个关键句？", "back": "是把握未来发展主动权的战略部署；以国内大循环为主体、国内国际双循环相互促进；大力推动构建新发展格局。"}, {"id": "K6-04", "chapter": "第六章", "tag": "掌握", "star": 2, "front": "建设现代化产业体系的关键词有哪些？", "back": "优势产业、战略性新兴产业、服务业、流通、数字经济、现代化基础设施体系。"}, {"id": "K6-05", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "全面推进乡村振兴的“总目标、总方针、总要求、制度保障”分别是什么？", "back": "总目标：农业农村现代化；总方针：农业农村优先发展；总要求：产业兴旺、生态宜居、乡风文明、治理有效、生活富裕；制度保障：建立健全城乡融合发展体制机制和政策体系。"}, {"id": "K6-06", "chapter": "第六章", "tag": "掌握", "star": 3, "front": "促进区域协调发展的四个关键句？", "back": "新形势下有总的思路；深入实施区域协调发展战略、推动西部大开发形成新格局；推进以人为核心的新型城镇化、加快农业转移人口市民化；不能要求各地区同一水平，要因地制宜、合理分工、优化发展。"}, {"id": "K7-01", "chapter": "第七章", "tag": "了解", "star": 2, "front": "“三个第一”分别是什么？", "back": "科技是第一生产力，人才是第一资源，创新是第一动力。"}, {"id": "K7-02", "chapter": "第七章", "tag": "掌握", "star": 3, "front": "立德树人要着力解决哪三个问题？", "back": "培养什么人、怎样培养人、为谁培养人。"}, {"id": "K7-03", "chapter": "第七章", "tag": "掌握", "star": 3, "front": "办好人民满意的教育有哪五条？", "back": "大力促进教育公平；加快建设高质量教育体系；提升教育服务经济社会发展能力；坚持深化教育改革创新；坚持把教师队伍建设作为基础工作。", "tip": "公平—质量—服务—改革—教师"}, {"id": "K7-04", "chapter": "第七章", "tag": "了解", "star": 2, "front": "教育的地位怎样表述？", "back": "教育是国之大计、党之大计，在国家发展中具有基础性、先导性、全局性地位。"}, {"id": "K8-01", "chapter": "第八章", "tag": "了解", "star": 2, "front": "全过程人民民主是哪三个“全”？", "back": "全链条、全方位、全覆盖；是最广泛、最真实、最管用的社会主义民主。"}, {"id": "K8-02", "chapter": "第八章", "tag": "掌握", "star": 3, "front": "我国的根本政治制度和基本政治制度分别是什么？", "back": "根本政治制度：人民代表大会制度。基本政治制度：中国共产党领导的多党合作和政治协商制度、民族区域自治制度、基层群众自治制度。", "tip": "根本只有一个；基本有三个"}, {"id": "K8-03", "chapter": "第八章", "tag": "掌握", "star": 3, "front": "全面发展协商民主的定义和三个定位？", "back": "党领导下，人民内部各方面围绕改革发展稳定重大问题和涉及群众切身利益的实际问题，在决策之前和决策实施之中广泛协商、努力形成共识的重要民主形式；是全过程人民民主的重要形式；是独特的、独有的、独到的民主形式；要不断完善协商民主体系。"}, {"id": "K9-01", "chapter": "第九章", "tag": "了解", "star": 1, "front": "社会主义法律的基本属性是什么？", "back": "平等。"}, {"id": "K9-02", "chapter": "第九章", "tag": "了解", "star": 2, "front": "坚持依法治国、依法执政的“两个首先”是什么？", "back": "坚持依法治国首先要坚持依宪治国，坚持依法执政首先要坚持依宪执政。"}, {"id": "K9-03", "chapter": "第九章", "tag": "了解", "star": 2, "front": "全面推进依法治国的总目标是什么？", "back": "建设中国特色社会主义法治体系、建设社会主义法治国家。", "tip": "法治体系 + 法治国家"}, {"id": "K10-01", "chapter": "第十章", "tag": "掌握", "star": 3, "front": "坚定文化自信的三个基础分别是什么？", "back": "中华优秀传统文化是深厚基础；革命文化和社会主义先进文化是坚强支柱；中国特色社会主义伟大实践是现实基础。"}, {"id": "K10-02", "chapter": "第十章", "tag": "了解", "star": 1, "front": "中华民族的“根和魂”是什么？", "back": "中华优秀传统文化。"}, {"id": "K10-03", "chapter": "第十章", "tag": "掌握", "star": 3, "front": "铸就社会主义文化新辉煌的三句话？", "back": "传承发展中华优秀传统文化；繁荣发展文化事业和文化产业；不断提升国家文化软实力和中华文化影响力。"}, {"id": "K11-01", "chapter": "第十一章", "tag": "掌握", "star": 3, "front": "加强城乡社区治理的三条关键句？", "back": "健全党组织领导的城乡基层治理体系，实现政府治理和社会调节、居民自治良性互动；坚持和发展新时代枫桥经验、浦江经验，完善人民内部矛盾处理机制；加快推进市域社会治理现代化，提高市域社会治理能力。"}, {"id": "K12-01", "chapter": "第十二章", "tag": "了解", "star": 1, "front": "人与自然是怎样的关系？", "back": "人与自然是生命共同体。"}, {"id": "K12-02", "chapter": "第十二章", "tag": "掌握", "star": 3, "front": "加快形成绿色生产方式和生活方式有哪些要点？", "back": "推动产业结构、能源结构、交通运输结构调整优化；推进各类资源节约集约利用；积极稳妥推进碳达峰碳中和；健全绿色发展保障体系；把建设美丽中国转化为全体人民的自觉行动。"}, {"id": "K12-03", "chapter": "第十二章", "tag": "掌握", "star": 3, "front": "用最严格制度最严密法治保护生态环境的要点？", "back": "实行最严格生态环境保护制度；全面建立资源高效利用制度；严明生态环境保护责任制度；制度生命力在于执行，关键在真抓，靠的是严管。"}, {"id": "K13-01", "chapter": "第十三章", "tag": "掌握", "star": 3, "front": "开创新时代国家安全工作新局面的三个关键句？", "back": "推进国家安全体系和能力现代化；建设更高水平的平安中国；提高防范化解重大风险能力。"}, {"id": "K14-01", "chapter": "第十四章", "tag": "了解", "star": 2, "front": "人民军队的建军之本、强军之魂是什么？", "back": "党对人民军队的绝对领导。"}, {"id": "K14-02", "chapter": "第十四章", "tag": "了解", "star": 2, "front": "新时代人民军队的使命任务（四个“为…提供战略支撑”）？", "back": "为巩固中国共产党领导和我国社会主义制度、捍卫国家主权统一和领土完整、维护我国海外利益、促进世界和平与发展提供战略支撑。"}, {"id": "K14-03", "chapter": "第十四章", "tag": "掌握", "star": 3, "front": "强军目标三句话中，灵魂、核心、保证分别是什么？", "back": "听党指挥是灵魂，能打胜仗是核心，作风优良是保证。"}, {"id": "K14-04", "chapter": "第十四章", "tag": "了解", "star": 2, "front": "政治建军、改革强军、科技强军、人才强军、依法治军各自的定位？", "back": "政治建军是立军之本；改革是决定发展壮大、制胜未来的关键一招；科技是核心战斗力；人才强军——强军之道，要在得人；依法治军是建军治军的基本方式。"}, {"id": "K15-01", "chapter": "第十五章", "tag": "掌握", "star": 3, "front": "“一国两制”的根本宗旨、最高原则和核心关系是什么？", "back": "根本宗旨：维护国家主权、安全、发展利益，保持港澳长期繁荣稳定。最高原则：维护国家主权、安全、发展利益。“一国”是“两制”的前提和基础，中央全面管治权与特别行政区高度自治权相统一，依法治港治澳。"}, {"id": "K15-02", "chapter": "第十五章", "tag": "了解", "star": 2, "front": "港澳治理要坚定落实什么原则？", "back": "“爱国者治港”“爱国者治澳”。"}, {"id": "K15-03", "chapter": "第十五章", "tag": "掌握", "star": 3, "front": "坚持和完善“一国两制”制度体系的三条？", "back": "加强依法治理相关制度和机制建设；健全中央行使全面管治权的制度；为落实爱国者治理提供制度保障。"}, {"id": "K15-04", "chapter": "第十五章", "tag": "了解", "star": 1, "front": "什么是统一的根本动力？", "back": "坚持团结台湾同胞、争取台湾民心。"}, {"id": "K16-01", "chapter": "第十六章", "tag": "了解", "star": 1, "front": "构建人类命运共同体的核心表述是什么？", "back": "每个民族、每个国家的前途命运都紧紧联系在一起，应该风雨同舟、荣辱与共，努力把星球建成和睦大家庭，把世界各国人民对美好生活的向往变成现实。"}, {"id": "K17-01", "chapter": "第十七章", "tag": "了解", "star": 2, "front": "新时代党的建设总要求的主线、统领、根基、着力点分别是什么？", "back": "主线：加强党的长期执政能力建设、先进性和纯洁性建设；统领：政治建设；根基：坚定理想信念宗旨；着力点：调动全党积极性、主动性、创造性。", "tip": "还要记住：全面推进政治、思想、组织、作风、纪律建设，把制度建设贯穿其中"}, {"id": "K17-02", "chapter": "第十七章", "tag": "掌握", "star": 3, "front": "为什么说党的政治建设是根本性建设？有哪些要求？", "back": "党的政治建设是党的根本性建设；旗帜鲜明讲政治是马克思主义政党的根本要求；坚决维护党中央权威和集中统一领导；把准政治方向、站稳政治立场、提高政治能力。"}, {"id": "K17-03", "chapter": "第十七章", "tag": "掌握", "star": 3, "front": "为什么说思想建设是党的基础性建设？（三个“是”）", "back": "坚持思想建党、理论强党，加强马克思主义武装；是坚守理想信念、坚定革命意志的前提；是保持政治上清醒坚定、行动上团结统一的要求；是贯彻党的理论和路线方针政策、推进党和国家事业发展的重要保障。"}]</script>
+<script>
+(function(){
+  const CARDS = JSON.parse(document.getElementById('cardData').textContent);
+  const KEY = 'xigai-cards-known-v1';
+  let known = new Set();
+  try { known = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch(e) {}
+  let onlyNew = false;
+  let shuffled = false;
+  const grid = document.getElementById('grid');
+  const chapterSel = document.getElementById('chapter');
+  const chapters = [...new Set(CARDS.map(c => c.chapter))];
+  chapterSel.innerHTML = '<option value="all">全部章节</option>' + chapters.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch(e) {} }
+  function render(){
+    const ch = chapterSel.value;
+    let list = CARDS.filter(c => (ch === 'all' || c.chapter === ch) && (!onlyNew || !known.has(c.id)));
+    if (shuffled) list = list.slice().sort(() => Math.random() - 0.5);
+    grid.innerHTML = list.length ? '' : '<div class="empty">这一筛选下没有卡，换个条件试试。</div>';
+    for (const c of list) {
+      const card = document.createElement('article');
+      card.className = 'card' + (known.has(c.id) ? ' known' : '');
+      card.dataset.id = c.id;
+      card.innerHTML = `<div class="meta"><span class="tag ${c.tag === '掌握' ? 'key' : ''}">${c.tag}</span><span class="stars">${'★'.repeat(c.star)}</span><span>${c.chapter}</span><span class="cid">${c.id}</span></div>
+        <div class="q"></div>
+        <button class="reveal">显示答案</button>
+        <div class="a"></div><div class="tip"></div>
+        <div class="actions"><button class="know">${known.has(c.id) ? '取消已掌握' : '标记已掌握'}</button></div>`;
+      card.querySelector('.q').textContent = c.front;
+      card.querySelector('.a').textContent = c.back;
+      if (c.tip) card.querySelector('.tip').textContent = '提示：' + c.tip;
+      const a = card.querySelector('.a');
+      const reveal = card.querySelector('.reveal');
+      reveal.addEventListener('click', () => {
+        const show = !a.classList.contains('show');
+        a.classList.toggle('show', show);
+        reveal.textContent = show ? '收起答案' : '显示答案';
+      });
+      card.querySelector('.know').addEventListener('click', () => {
+        if (known.has(c.id)) known.delete(c.id); else known.add(c.id);
+        save(); render();
+      });
+      grid.appendChild(card);
+    }
+    document.getElementById('knownCount').textContent = known.size;
+  }
+  chapterSel.addEventListener('change', render);
+  document.getElementById('onlyNew').addEventListener('change', e => { onlyNew = e.target.checked; render(); });
+  document.getElementById('shuffle').addEventListener('click', () => { shuffled = !shuffled; document.getElementById('shuffle').classList.toggle('on', shuffled); render(); });
+  document.getElementById('reset').addEventListener('click', () => { if(confirm('清空已掌握进度？')){ known.clear(); save(); render(); } });
+  render();
+})();
+</script>
+</body></html>
