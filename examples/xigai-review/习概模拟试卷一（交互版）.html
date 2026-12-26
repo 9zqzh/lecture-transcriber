@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模拟试卷一 · 习概期末模拟卷（交互版）</title>
+<style>
+:root{--bg:#f4efe4;--paper:#fffdf7;--ink:#2e2821;--muted:#7c6e5d;--red:#8c2525;--red2:#b03a33;--gold:#b68a47;--line:#e6d8c2;--ok:#356a42;--bad:#a53a2f;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#f9f4e9,#ede3d1);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;line-height:1.75}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 80px}
+.topbar{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(255,253,247,.95);border:1px solid var(--line);border-radius:12px;padding:9px 14px;box-shadow:0 4px 14px rgba(80,55,30,.1);margin-bottom:14px}
+.brand{font-weight:800;color:var(--red)} .timer{margin-left:auto;font:700 20px Consolas,monospace;color:var(--red);letter-spacing:.05em;min-width:88px;text-align:center}
+.timer.warn{color:#b05a16}.timer.danger{color:#a00;animation:pulse 1s infinite} @keyframes pulse{50%{opacity:.35}}
+button{font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--gold)} button.primary{background:var(--red);border-color:var(--red);color:#fff} button.primary:hover{background:var(--red2)}
+button.ghost{color:var(--red)}
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(var(--red),var(--gold))}
+.eyebrow{letter-spacing:.17em;color:var(--red);font-weight:700;font-size:12px}
+h1{font-size:clamp(26px,4.2vw,40px);margin:5px 0 4px;line-height:1.35;color:#3a1a16}
+.sub{color:var(--muted);font-size:14px;margin:4px 0}
+.badge{display:inline-block;background:#f4e5c7;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:#76501d;margin:8px 6px 0 0}
+.summary{display:none;margin:16px 0 0;padding:16px 18px;border:1px solid var(--gold);border-radius:12px;background:#fff6dd;color:#5d3e12;font-size:14px}
+.summary.show{display:block} .summary strong{font-size:22px;color:var(--red)}
+.legend{color:var(--muted);font-size:13px;margin:10px 0 0}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:18px 0;box-shadow:0 3px 14px rgba(80,55,30,.05)}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--red);padding-bottom:8px;margin-bottom:8px}
+.sec-head h2{font-size:21px;margin:0;color:#471b16} .sec-head span{color:var(--muted);font-size:13px}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 16px}
+.q{border-top:1px solid var(--line);padding:18px 0 14px} .q:first-of-type{border-top:0;padding-top:10px}
+.qtitle{display:flex;gap:8px;font-weight:700;line-height:1.75} .no{color:var(--red);font-weight:800;min-width:1.8em}
+.opts{display:grid;gap:6px;margin:10px 0 0 2.2em}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 9px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+.opt:hover{background:#f8efdf;border-color:var(--line)} .opt input{margin-top:7px;accent-color:var(--red)}
+.written{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fffef9;color:var(--ink);font:inherit;resize:vertical;min-height:96px}
+.written:focus{outline:2px solid #e4c187;border-color:var(--gold)}
+.q.correct .qtitle .no::after{content:" ✓";color:var(--ok)} .q.wrong .qtitle .no::after{content:" ✗";color:var(--bad)}
+.fb{display:none;margin:9px 0 0 2.2em;padding:10px 12px;border-radius:8px;font-size:14px}
+.fb.show{display:block} .fb.ok{background:#eaf3e8;border-left:4px solid var(--ok)} .fb.bad{background:#fbeae6;border-left:4px solid var(--bad)}
+.ref-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.reference{display:none;white-space:pre-wrap;margin-top:10px;padding:12px 14px;background:#f8f1e4;border-left:4px solid var(--gold);border-radius:0 8px 8px 0;font-size:14px}
+.reference.show{display:block} .score{width:58px} .selfscore{width:56px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fffef9}
+.material{background:#faf4e8;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:8px 0 12px;white-space:pre-wrap;font-size:14.5px}
+.subq{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.progress{font-size:13px;color:var(--muted)} .progress b{color:var(--red)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+@media(max-width:640px){section{padding:16px 14px}.hero{padding:20px 18px}.wrap{padding:12px 10px 56px}.timer{order:5;margin-left:0}.opts{margin-left:0}}
+@media print{.topbar,.ref-tools,.written,.progress{display:none}.hero,section{box-shadow:none;break-inside:avoid}.fb.show,.reference.show{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+  <span class="brand">习概 · 模拟卷 1</span>
+  <span class="progress" id="progress">已答 <b>0</b> / <span id="total">0</span></span>
+  <span class="timer" id="timer">120:00</span>
+  <button id="timerBtn">开始计时</button>
+  <button class="primary" id="submitBtn">交卷判分</button>
+  <button id="resetBtn">重置</button>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">习近平新时代中国特色社会主义思想概论 · 期末复习</div>
+  <h1>模拟试卷一</h1>
+  <div class="sub">重点章强化：第五章—第八章、第十七章</div>
+  <div class="sub">闭卷 · 满分 100 分 · 建议用时 120 分钟 · 单选10×1 / 多选5×2 / 简答4×7 / 论述2×16 / 材料1×4×5</div>
+  <span class="badge">AI 依据老师划重点命制</span><span class="badge">不是往年真题</span><span class="badge">可自动判客观题</span>
+  <div class="summary" id="summary"></div>
+  <div class="legend">作答会自动存在本机浏览器；主观题请对照参考答案给自己评分。</div>
+</header>
+
+<main id="paper"></main>
+<footer>依据两个班老师划重点与《思政课期末复习串讲》命制的模拟练习；不是真题，不承诺押题。</footer>
+</div>
+<script type="application/json" id="examData">{"id": "1", "title": "模拟试卷一", "focus": "重点章强化：第五章—第八章、第十七章", "single": [{"q": "全面深化改革的总目标是（　　）。", "options": ["完善社会主义市场经济体制", "完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化", "建设中国特色社会主义法治体系、建设社会主义法治国家", "实现共同富裕"], "answer": 1, "explain": "全面深化改革总目标是完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化。C项是全面依法治国的总目标。"}, {"q": "新发展理念中，解决发展不平衡问题的是（　　）。", "options": ["创新", "协调", "绿色", "开放"], "answer": 1, "explain": "协调是持续健康发展的内在要求，解决发展不平衡问题。"}, {"q": "我国的根本政治制度是（　　）。", "options": ["中国共产党领导的多党合作和政治协商制度", "民族区域自治制度", "人民代表大会制度", "基层群众自治制度"], "answer": 2, "explain": "人民代表大会制度是我国的根本政治制度；其余三项属于基本政治制度。"}, {"q": "新时代党的建设总要求中，以（　　）为统领。", "options": ["思想建设", "政治建设", "作风建设", "制度建设"], "answer": 1, "explain": "以党的政治建设为统领，以坚定理想信念宗旨为根基。"}, {"q": "党在新时代的强军目标中，“能打胜仗”是（　　）。", "options": ["灵魂", "核心", "保证", "基础"], "answer": 1, "explain": "听党指挥是灵魂，能打胜仗是核心，作风优良是保证。"}, {"q": "新时代我国社会主要矛盾是（　　）。", "options": ["人民日益增长的物质文化需要同落后的社会生产之间的矛盾", "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾", "人民日益增长的美好生活需要同落后的社会生产之间的矛盾", "经济发展与生态环境保护之间的矛盾"], "answer": 1, "explain": "新时代我国社会主要矛盾是人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。"}, {"q": "全过程人民民主是（　　）的民主。", "options": ["全链条、全方位、全覆盖", "全流程、全过程、全覆盖", "全链条、全领域、全周期", "直接、间接、协商"], "answer": 0, "explain": "全过程人民民主是全链条、全方位、全覆盖的民主，是最广泛、最真实、最管用的社会主义民主。"}, {"q": "下列不属于“铸就社会主义文化新辉煌”内容的是（　　）。", "options": ["传承发展中华优秀传统文化", "繁荣发展文化事业和文化产业", "不断提升国家文化软实力和中华文化影响力", "用西方文化模式改造中华文化"], "answer": 3, "explain": "铸就社会主义文化新辉煌包括前两项和“不断提升国家文化软实力和中华文化影响力”；D项错误。"}, {"q": "构建新发展格局，要（　　）。", "options": ["以国际大循环为主体", "以国内大循环为主体、国内国际双循环相互促进", "以出口导向为主", "各地自给自足"], "answer": 1, "explain": "新发展格局是以国内大循环为主体、国内国际双循环相互促进的发展格局。"}, {"q": "“教育是国之大计、党之大计”，在国家发展中具有（　　）地位。", "options": ["基础性、先导性、全局性", "决定性、唯一性", "从属性、辅助性", "局部性、阶段性"], "answer": 0, "explain": "教育在国家发展中具有基础性、先导性、全局性地位。"}], "multi": [{"q": "下列属于新发展理念的是（　　）。", "options": ["创新", "协调", "绿色", "开放", "共享", "竞争"], "answer": [0, 1, 2, 3, 4], "explain": "新发展理念是创新、协调、绿色、开放、共享；竞争不属于新发展理念。"}, {"q": "社会主义基本经济制度的主要内容包括（　　）。", "options": ["公有制为主体、多种所有制经济共同发展", "按劳分配为主体、多种分配方式并存", "社会主义市场经济体制", "计划经济为主、市场调节为辅"], "answer": [0, 1, 2], "explain": "社会主义基本经济制度包括所有制、分配制度、社会主义市场经济体制三块。"}, {"q": "关于全面推进乡村振兴，下列表述正确的有（　　）。", "options": ["总目标是农业农村现代化", "总方针是坚持农业农村优先发展", "总要求是产业兴旺、生态宜居、乡风文明、治理有效、生活富裕", "制度保障是建立健全城乡融合发展体制机制和政策体系", "总方针是取消城乡差别"], "answer": [0, 1, 2, 3], "explain": "总目标、总方针、总要求、制度保障四项要记准；“取消城乡差别”不是总方针。"}, {"q": "关于全过程人民民主，下列表述正确的有（　　）。", "options": ["全过程人民民主是全链条、全方位、全覆盖的民主", "是最广泛、最真实、最管用的社会主义民主", "仅指投票选举这一环节", "只适用于基层群众自治"], "answer": [0, 1], "explain": "全过程人民民主贯穿民主选举、协商、决策、管理、监督等各环节，C、D缩小了其范围。"}, {"q": "关于新时代党的建设，下列表述正确的有（　　）。", "options": ["政治建设是党的根本性建设", "思想建设是党的基础性建设", "旗帜鲜明讲政治是马克思主义政党的根本要求", "把制度建设贯穿其中"], "answer": [0, 1, 2, 3], "explain": "四项均正确。政治建设是根本性建设，思想建设是基础性建设，制度建设贯穿其中。"}], "short": [{"q": "简述全面深化改革的总目标及其两层含义。", "answer": "① 全面深化改革的总目标是完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化。② 前一句“完善和发展中国特色社会主义制度”规定改革的根本方向；后一句“推进国家治理体系和治理能力现代化”明确改革的鲜明指向和时代要求。③ 两句话要完整作答，不能只写“推进国家治理体系和治理能力现代化”。"}, {"q": "简述新发展理念的主要内容及其分别解决的问题。", "answer": "① 创新是引领发展的第一动力，解决发展动力问题。② 协调是持续健康发展的内在要求，解决发展不平衡问题。③ 绿色是永续发展的必要条件和人民对美好生活追求的重要体现，解决人与自然和谐共生问题。④ 开放是国家繁荣发展的必由之路，解决发展内外联动问题。⑤ 共享是中国特色社会主义的本质要求，解决社会公平正义问题。"}, {"q": "简述我国的根本政治制度和基本政治制度。", "answer": "① 根本政治制度：人民代表大会制度。② 基本政治制度：中国共产党领导的多党合作和政治协商制度、民族区域自治制度、基层群众自治制度。③ 注意区分“根本”与“基本”：根本政治制度只有人民代表大会制度。"}, {"q": "简述把党的政治建设摆在首位的主要依据和要求。", "answer": "① 党的政治建设是党的根本性建设。② 旗帜鲜明讲政治是我们党作为马克思主义政党的根本要求。③ 坚决维护党中央权威和集中统一领导。④ 发挥党的政治建设统领作用，必须把准政治方向、站稳政治立场、提高政治能力。"}], "essay": [{"q": "试论为什么说改革开放是决定当代中国命运的关键一招，以及新时代如何将改革开放进行到底。", "answer": "【总论点】改革开放是决定当代中国命运的关键一招，也是决定实现“两个一百年”奋斗目标、实现中华民族伟大复兴的关键一招。\n【为什么】改革开放是坚持和发展中国特色社会主义的必由之路；全面深化改革开放是完成新时代目标任务的必然要求；中国要前进，就要全面深化改革开放，除了全面深化改革开放，别无他途。\n【目标方向】全面深化改革的总目标是完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化。前者规定改革的根本方向，后者明确改革的鲜明指向和时代要求。\n【怎么做】第一，改革开放永无止境，要坚定不移把全面深化改革引向深入；第二，坚定不移扩大高水平对外开放；第三，坚持正确方向，坚持以人民为中心；第四，增强改革的系统性、整体性、协同性，完善中央重大决策部署落实机制。\n【结语】改革开放只有进行时，没有完成时；要把改革开放进行到底，不断为中国式现代化注入动力。"}, {"q": "试述如何完整、准确、全面贯彻新发展理念，推动高质量发展。", "answer": "【总论点】发展是党执政兴国的第一要务，高质量发展是全面建设社会主义现代化国家的首要任务；必须完整、准确、全面贯彻新发展理念。\n【新发展理念】创新是第一动力，解决发展动力问题；协调是内在要求，解决发展不平衡问题；绿色是必要条件和重要体现，解决人与自然和谐共生问题；开放是必由之路，解决内外联动问题；共享是本质要求，解决社会公平正义问题。\n【主要举措】①加快构建新发展格局：以国内大循环为主体、国内国际双循环相互促进，这是把握未来发展主动权的战略部署；②建设现代化产业体系：优势产业、战略性新兴产业、服务业、流通、数字经济、现代化基础设施体系；③全面推进乡村振兴：总目标农业农村现代化、总方针农业农村优先发展、总要求“二十字”、城乡融合制度保障；④促进区域协调发展：推动西部大开发形成新格局，推进以人为核心的新型城镇化，因地制宜、合理分工、优化发展。\n【结语】把新发展理念贯穿发展全过程和各领域，推动经济实现质的有效提升和量的合理增长。"}], "material": {"material": "【模拟材料】某市把科技创新摆在突出位置，建设先进制造业集群和数字经济产业园，推动传统产业改造升级；统筹城乡发展，加强高标准农田建设，发展特色农业，促进农民增收；加强生态环境保护，推动绿色低碳转型；主动对接国家区域发展战略，深化与周边地区产业协作，在开放合作中拓展发展空间；推进基本公共服务均等化，让发展成果更多更公平惠及全体市民。该市强调，要持续深化改革，完善有利于高质量发展的体制机制。\n（注：本材料为教学情境模拟，不是考试原题或文献原文。）", "questions": [{"q": "结合材料，说明材料体现了新发展理念的哪些内容。", "answer": "① 创新：科技创新、数字经济产业园、产业升级体现创新是第一动力，解决发展动力问题。② 协调：统筹城乡发展、区域协作体现协调发展，解决发展不平衡问题。③ 绿色：加强生态环境保护、绿色低碳转型体现绿色发展，解决人与自然和谐共生问题。④ 开放：对接区域战略、开放合作体现开放发展，解决内外联动问题。⑤ 共享：推进基本公共服务均等化、让发展成果惠及全体市民体现共享发展，解决社会公平正义问题。"}, {"q": "结合材料，说明如何建设现代化产业体系。", "answer": "建设现代化产业体系要抓住：优势产业、战略性新兴产业、服务业、流通、数字经济、现代化基础设施体系。材料中“先进制造业集群”对应优势产业和战略性新兴产业，“数字经济产业园”对应数字经济，“推动传统产业改造升级”体现把发展经济的着力点放在实体经济上。还要用现代化基础设施体系和服务业、流通体系提供支撑。"}, {"q": "结合材料，说明全面推进乡村振兴的总要求、总目标和制度保障。", "answer": "总目标是农业农村现代化；总方针是坚持农业农村优先发展；总要求是产业兴旺、生态宜居、乡风文明、治理有效、生活富裕；制度保障是建立健全城乡融合发展体制机制和政策体系。材料中加强高标准农田建设、发展特色农业、促进农民增收，分别是守住粮食安全、推动产业兴旺、增加农民收入的具体做法。建设农业强国要立足国情、扎实稳步推进，全面实施乡村振兴战略要统筹谋划、科学推进。"}, {"q": "为什么说构建新发展格局是把握未来发展主动权的战略部署？", "answer": "① 构建新发展格局是把握未来发展主动权的战略部署。② 要坚持以国内大循环为主体、国内国际双循环相互促进，不是封闭的国内循环，也不是各地小循环。③ 要大力推动构建新发展格局，以扩大内需为战略基点，依靠技术创新和产业升级畅通国内大循环，同时扩大高水平对外开放。④ 材料中该市推动科技创新、产业升级、区域协作和开放合作，正是增强发展主动权、畅通经济循环的体现。"}]}}</script>
+<script>
+(function(){
+  const EXAM = JSON.parse(document.getElementById('examData').textContent);
+  const KEY = 'xigai-exam-' + EXAM.id + '-v1';
+  const letters = 'ABCDEF';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) {}
+  if (typeof saved !== 'object' || saved === null) saved = {};
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {} }
+  function isWritten(key){ return typeof saved[key] === 'string' && saved[key].trim().length > 0; }
+  let totalQuestions = 0;
+
+  function optHTML(name, options, type, selected){
+    return options.map((o,j)=>{
+      const on = type==='checkbox' ? (Array.isArray(selected) && selected.includes(j)) : (String(selected)===String(j));
+      return `<label class="opt"><input type="${type}" name="${name}" value="${j}" ${on?'checked':''}><span>${letters[j]}. ${esc(o)}</span></label>`;
+    }).join('');
+  }
+  function sectionHTML(title, desc, id){
+    return `<section id="${id}"><div class="sec-head"><h2>${title}</h2><span>${desc}</span></div>`;
+  }
+  function renderAll(){
+    let H = '';
+    H += sectionHTML('一、单项选择题','10 小题，每小题 1 分，共 10 分','single');
+    H += '<div class="hint">从四个选项中选择一个最符合题意的答案。</div>';
+    EXAM.single.forEach((q,i)=>{
+      totalQuestions++;
+      H += `<div class="q" id="sq-${i}"><div class="qtitle"><span class="no">${i+1}.</span><span>${esc(q.q)}</span></div><div class="opts">${optHTML('single-'+i,q.options,'radio',saved['single-'+i])}</div><div class="fb" id="fb-sq-${i}"></div></div>`;
+    });
+    H += '</section>';
+
+    H += sectionHTML('二、多项选择题','5 小题，每小题 2 分，共 10 分 · 错选、漏选均不得分','multi');
+    H += '<div class="hint">每题的正确答案可能不止一个。</div>';
+    EXAM.multi.forEach((q,i)=>{
+      totalQuestions++;
+      H += `<div class="q" id="mq-${i}"><div class="qtitle"><span class="no">${i+1}.</span><span>${esc(q.q)}</span></div><div class="opts">${optHTML('multi-'+i,q.options,'checkbox',saved['multi-'+i])}</div><div class="fb" id="fb-mq-${i}"></div></div>`;
+    });
+    H += '</section>';
+
+    H += sectionHTML('三、简答题','4 小题，每小题 7 分，共 28 分','short');
+    H += '<div class="hint">先写关键词句；一个短句说一个点。</div>';
+    EXAM.short.forEach((q,i)=>{
+      totalQuestions++;
+      const key='short-'+i;
+      H += `<div class="q" id="short-${i}"><div class="qtitle"><span class="no">${i+1}.</span><span>${esc(q.q)}</span></div>
+        <textarea class="written" data-key="${key}" rows="5" placeholder="在这里作答（会自动保存）">${esc(saved[key]||'')}</textarea>
+        <div class="ref-tools"><button class="reveal" data-ref="ref-${key}">查看参考答案</button><span>自评</span><input class="selfscore" type="number" min="0" max="7" step="1" data-score="score-${key}" value="${saved['score-'+key]??''}"><span>/ 7</span></div>
+        <div class="reference" id="ref-${key}">${esc(q.answer)}</div></div>`;
+    });
+    H += '</section>';
+
+    H += sectionHTML('四、论述题','2 小题，每小题 16 分，共 32 分','essay');
+    H += '<div class="hint">观点 + 阐述；建议分 3—4 段，第一句亮出核心观点。</div>';
+    EXAM.essay.forEach((q,i)=>{
+      totalQuestions++;
+      const key='essay-'+i;
+      H += `<div class="q" id="essay-${i}"><div class="qtitle"><span class="no">${i+1}.</span><span>${esc(q.q)}</span></div>
+        <textarea class="written" data-key="${key}" rows="10" placeholder="在这里作答（会自动保存）">${esc(saved[key]||'')}</textarea>
+        <div class="ref-tools"><button class="reveal" data-ref="ref-${key}">查看参考答案</button><span>自评</span><input class="selfscore" type="number" min="0" max="16" step="1" data-score="score-${key}" value="${saved['score-'+key]??''}"><span>/ 16</span></div>
+        <div class="reference" id="ref-${key}">${esc(q.answer)}</div></div>`;
+    });
+    H += '</section>';
+
+    H += sectionHTML('五、材料分析题','1 题，4 小题，每小题 5 分，共 20 分','material');
+    H += '<div class="hint">先读材料，再回到材料找关键词，结合理论分点作答。</div>';
+    H += `<div class="material">${esc(EXAM.material.material)}</div>`;
+    EXAM.material.questions.forEach((q,i)=>{
+      totalQuestions++;
+      const key='material-'+i;
+      H += `<div class="q subq" id="mat-${i}"><div class="qtitle"><span class="no">（${i+1}）</span><span>${esc(q.q)}</span></div>
+        <textarea class="written" data-key="${key}" rows="5" placeholder="在这里作答（会自动保存）">${esc(saved[key]||'')}</textarea>
+        <div class="ref-tools"><button class="reveal" data-ref="ref-${key}">查看参考答案</button><span>自评</span><input class="selfscore" type="number" min="0" max="5" step="1" data-score="score-${key}" value="${saved['score-'+key]??''}"><span>/ 5</span></div>
+        <div class="reference" id="ref-${key}">${esc(q.answer)}</div></div>`;
+    });
+    H += '</section>';
+    document.getElementById('paper').innerHTML = H;
+    document.getElementById('total').textContent = totalQuestions;
+    bind();
+    if (saved.__graded) grade(false);
+    updateProgress();
+  }
+
+  function bind(){
+    document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(inp=>{
+      inp.addEventListener('change', ()=>{
+        if(inp.type==='radio'){ saved[inp.name] = Number(inp.value); }
+        else { const arr = [...document.querySelectorAll(`input[name="${inp.name}"]:checked`)].map(x=>Number(x.value)).sort((a,b)=>a-b); saved[inp.name] = arr; }
+        save(); updateProgress();
+      });
+    });
+    document.querySelectorAll('textarea.written').forEach(ta=>{
+      ta.addEventListener('input', ()=>{ saved[ta.dataset.key]=ta.value; save(); updateProgress(); });
+    });
+    document.querySelectorAll('.selfscore').forEach(inp=>{
+      inp.addEventListener('input', ()=>{ saved[inp.dataset.score]=inp.value; save(); updateSummary(); });
+    });
+    document.querySelectorAll('.reveal').forEach(btn=>{
+      btn.addEventListener('click', ()=>{ const el=document.getElementById(btn.dataset.ref); el.classList.toggle('show'); btn.textContent=el.classList.contains('show')?'收起参考答案':'查看参考答案'; });
+    });
+  }
+
+  function updateProgress(){
+    let done = 0;
+    for (let i=0;i<EXAM.single.length;i++) if(saved['single-'+i]!==undefined) done++;
+    for (let i=0;i<EXAM.multi.length;i++) if(Array.isArray(saved['multi-'+i]) && saved['multi-'+i].length) done++;
+    for (let i=0;i<EXAM.short.length;i++) if(isWritten('short-'+i)) done++;
+    for (let i=0;i<EXAM.essay.length;i++) if(isWritten('essay-'+i)) done++;
+    for (let i=0;i<EXAM.material.questions.length;i++) if(isWritten('material-'+i)) done++;
+    const p=document.getElementById('progress');
+    p.innerHTML='已答 <b>'+done+'</b> / '+totalQuestions;
+  }
+
+  function multiCorrect(ans, correct){
+    if(!Array.isArray(ans)) return false;
+    const a=[...ans].sort((x,y)=>x-y).join(','); const b=[...correct].sort((x,y)=>x-y).join(',');
+    return a===b;
+  }
+  function grade(scroll){
+    let singleScore=0, multiScore=0;
+    EXAM.single.forEach((q,i)=>{
+      const box=document.getElementById('sq-'+i), fb=document.getElementById('fb-sq-'+i);
+      const ok=Number(saved['single-'+i])===q.answer;
+      if(ok) singleScore++;
+      box.classList.toggle('correct',ok); box.classList.toggle('wrong',!ok);
+      fb.className='fb show '+(ok?'ok':'bad');
+      fb.innerHTML=(ok?'✓ 正确。':'✗ 你选的是 '+(saved['single-'+i]!==undefined?letters[saved['single-'+i]]:'未作答')+'。')+' 正确答案：<b>'+letters[q.answer]+'</b>。'+esc(q.explain);
+    });
+    EXAM.multi.forEach((q,i)=>{
+      const box=document.getElementById('mq-'+i), fb=document.getElementById('fb-mq-'+i);
+      const ok=multiCorrect(saved['multi-'+i],q.answer);
+      if(ok) multiScore+=2;
+      box.classList.toggle('correct',ok); box.classList.toggle('wrong',!ok);
+      fb.className='fb show '+(ok?'ok':'bad');
+      const right=q.answer.map(j=>letters[j]).join('、');
+      fb.innerHTML=(ok?'✓ 正确。':'✗ 你的答案：'+(Array.isArray(saved['multi-'+i])&&saved['multi-'+i].length?saved['multi-'+i].map(j=>letters[j]).join('、'):'未作答')+'。')+' 正确答案：<b>'+right+'</b>。'+esc(q.explain);
+    });
+    saved.__graded=true; save();
+    updateSummary();
+    if(scroll) document.getElementById('summary').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function updateSummary(){
+    let singleScore=0, multiScore=0;
+    EXAM.single.forEach((q,i)=>{ if(Number(saved['single-'+i])===q.answer) singleScore++; });
+    EXAM.multi.forEach((q,i)=>{ if(multiCorrect(saved['multi-'+i],q.answer)) multiScore+=2; });
+    let selfScore=0;
+    document.querySelectorAll('.selfscore').forEach(inp=>{ const n=Number(inp.value); if(!Number.isNaN(n)) selfScore+=n; });
+    const s=document.getElementById('summary');
+    s.classList.add('show');
+    s.innerHTML = `客观题：<strong>${singleScore+multiScore}</strong> / 20 分　<span>单选 ${singleScore}/10 · 多选 ${multiScore}/10</span><br>主观题自评：<strong>${selfScore}</strong> 分　合计：<strong>${singleScore+multiScore+selfScore}</strong> / 100 分<br><small>自评分数由你填写；主观题请对照参考答案的要点给分。未交卷也可以先看主观题参考答案。</small>`;
+  }
+
+  // timer
+  let left=120*60, running=false, tick=null;
+  const timerEl=document.getElementById('timer');
+  function showTime(){ const m=Math.floor(left/60), s=left%60; timerEl.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); timerEl.classList.toggle('warn',left<=600&&left>60); timerEl.classList.toggle('danger',left<=60); }
+  document.getElementById('timerBtn').addEventListener('click', ()=>{
+    if(running){ clearInterval(tick); running=false; document.getElementById('timerBtn').textContent='继续计时'; return; }
+    running=true; document.getElementById('timerBtn').textContent='暂停计时';
+    tick=setInterval(()=>{ left--; showTime(); if(left<=0){ clearInterval(tick); running=false; document.getElementById('timerBtn').textContent='时间到'; alert('时间到！请停止作答。'); } },1000);
+  });
+  document.getElementById('submitBtn').addEventListener('click', ()=>grade(true));
+  document.getElementById('resetBtn').addEventListener('click', ()=>{ if(confirm('清空本卷所有作答与自评？')){ saved={}; try{localStorage.removeItem(KEY);}catch(e){} location.reload(); } });
+  document.querySelectorAll('.reveal').forEach(()=>{});
+  renderAll();
+  showTime();
+})();
+</script>
+</body></html>
