@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows Keep a Changelog ideas; dates are ISO-8601.
 
+## [Unreleased]
+
+### Added
+
+- `examples/xigai-review/`: a complete 习近平新时代中国特色社会主义思想概论 final-exam review pack — detailed review outline (Markdown + Word), concise sprint memorization edition (Markdown + Word), 61 flashcards (Markdown + Word + interactive HTML), and three 100-point mock papers with answers (Markdown + Word + three self-grading interactive HTML exams). Mock questions are AI-written, not past papers.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
