@@ -138,6 +138,8 @@ $env:PYTHONIOENCODING = "utf-8"
 
 完整可打开、可重跑的端到端示例（虚构课程）见 [`examples/study-demo/README.md`](examples/study-demo/README.md)。
 
+另有一套真实课程规模的期末复习资料示例：[`examples/xigai-review/00_使用说明.md`](examples/xigai-review/00_使用说明.md)（详细版大纲、考前记背版、61 张背诵卡、三套交互模拟卷与 Word 版）。
+
 ## 测试与自检
 
 离线单元测试只用标准库，不需要安装模型：
