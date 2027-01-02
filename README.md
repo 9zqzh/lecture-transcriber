@@ -15,6 +15,8 @@
 - **输入尽量宽容**：faster-whisper 用 PyAV 解码常见容器；FunASR 脚本会用 ffmpeg 自动转为 16 kHz、单声道、16-bit PCM。安装后可用 `scripts/check_environment.py` 自检。
 - **可选复习桥接（Study Bridge）**：`scripts/study_bridge.py` 把转写 JSON 导出成带 `[hh:mm:ss–hh:mm:ss] · seg N` 锚点的讲稿，校验课堂要点卡的逐字引文，并渲染《课堂×教材对齐大纲》——为后续 HTML 学习书、模拟题、闪卡提供可回查的底稿。不改变转写脚本、原始稿和输出契约。
 
+- **可选 Review Pack 工作流**：[`references/review-pack-playbook.md`](references/review-pack-playbook.md) 总结从老师原始材料到“详细大纲＋冲刺版＋背诵卡＋三套模拟卷”的多格式生成方法：来源边界、单一事实源、题库 schema、交互卷浏览器烟测、原位更新与发布红线。
+
 ## 选择一个引擎
 
 | 场景 | 推荐 | 说明 |
@@ -140,6 +142,8 @@ $env:PYTHONIOENCODING = "utf-8"
 
 另有一套真实课程规模的期末复习资料示例：[`examples/xigai-review/00_使用说明.md`](examples/xigai-review/00_使用说明.md)（详细版大纲、考前记背版、61 张背诵卡、三套交互模拟卷与 Word 版）。
 
+这套复习包的通用方法论单独整理为 [`references/review-pack-playbook.md`](references/review-pack-playbook.md)：从用户确认、来源优先级、单一事实源和题库 schema，到构建器、浏览器烟测、原位更新与公开仓库隐私边界。
+
 ## 测试与自检
 
 离线单元测试只用标准库，不需要安装模型：
@@ -160,7 +164,8 @@ $env:PYTHONIOENCODING = "utf-8"
 ├── requirements.txt
 ├── references/
 │   ├── prompt-zh-architecture.txt
-│   └── study-workflow.md        # 可选复习桥接：要点卡 schema、校验、下游交接
+│   ├── study-workflow.md        # 可选复习桥接：要点卡 schema、校验、下游交接
+│   └── review-pack-playbook.md  # Review Pack：多格式期末复习包方法论与门禁
 ├── templates/
 │   └── study/                  # claim-cards.example.jsonl、glossary.example.csv
 ├── scripts/

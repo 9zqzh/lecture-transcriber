@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format follows Keep a C
 
 ### Added
 
+- `references/review-pack-playbook.md`: a reusable Review Pack playbook for turning teacher transcripts/PPTs/textbooks/mock papers into a multi-format final-exam package (detailed outline, sprint notes, flashcards, three mock exams). It records the confirmation gate, source hierarchy, JSON question/card schemas, single-source build chain, interactive-exam browser checks, in-place update rules and privacy boundary; `SKILL.md` and `README.md` link it.
 - `examples/xigai-review/`: a complete 习近平新时代中国特色社会主义思想概论 final-exam review pack — detailed review outline (Markdown + Word), concise sprint memorization edition (Markdown + Word), 61 flashcards (Markdown + Word + interactive HTML), and three 100-point mock papers with answers (Markdown + Word + three self-grading interactive HTML exams). Mock questions are AI-written, not past papers.
 
 ## [1.1.0] - 2026-12-23

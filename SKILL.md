@@ -1,8 +1,8 @@
 ---
 name: lecture-transcriber
 description: |
-  Local, evidence-preserving lecture and meeting transcription. Use when the user supplies audio/video of a class, lecture, talk, interview or meeting and wants a reusable transcription workflow, timestamped transcripts, subtitles, or a faithful source for study notes/minutes. For Chinese on CPU the empirically preferred engine is FunASR Paraformer (offline, fast); faster-whisper is included for multilingual or fallback transcription, and SenseVoiceSmall for a fast second opinion. Transcripts remain raw; terminology is verified separately against audio/textbook. An optional study bridge turns completed transcripts into time-anchored notes, validates classroom claim cards against cited segments, and renders a classroom×textbook alignment outline for HTML study books, mock exams and flashcards.
-  Triggers: "录音转文字" / "课程录音转写" / "讲座逐字稿" / "transcribe this lecture" / "lecture-transcriber" / "课堂×教材对齐大纲" / "转成复习资料" / "study bridge".
+  Local, evidence-preserving lecture and meeting transcription. Use when the user supplies audio/video of a class, lecture, talk, interview or meeting and wants a reusable transcription workflow, timestamped transcripts, subtitles, or a faithful source for study notes/minutes. For Chinese on CPU the empirically preferred engine is FunASR Paraformer (offline, fast); faster-whisper is included for multilingual or fallback transcription, and SenseVoiceSmall for a fast second opinion. Transcripts remain raw; terminology is verified separately against audio/textbook. An optional study bridge turns completed transcripts into time-anchored notes, validates classroom claim cards against cited segments, and renders a classroom×textbook alignment outline for HTML study books, mock exams and flashcards. For multi-format final-exam packages built from teacher-provided transcripts, PPTs, textbooks and mock papers, use the optional Review Pack playbook.
+  Triggers: "录音转文字" / "课程录音转写" / "讲座逐字稿" / "transcribe this lecture" / "lecture-transcriber" / "课堂×教材对齐大纲" / "转成复习资料" / "study bridge" / "期末复习全套" / "期末复习包" / "Review Pack".
 ---
 
 # Lecture Transcriber · 可复用课程录音转写
@@ -106,6 +106,16 @@ $env:PYTHONIOENCODING = "utf-8"
 - `book` 把 claims/questions/flashcards 转成 teach-me-everything JSON 并构建“基础版”自动复习书（考点 + 引文 + 题 + 闪卡 + 限时测试）；要更丰富的三级讲解/例题，扩写 `generated/book/book.json` 与 `topics/*.json` 后用内嵌 `build.py` 重建。
 - `coach` 把 `lecture-notes/*.md` 与可选 `coach-materials/`（教材、PPT、往年题）复制到 `generated/coach-course/` 并运行内嵌 Exam Cram Coach 的 `coach.py setup`。
 - 所有下游产出都是可选、可追溯的派生材料；`check` 有 error 时先修 `questions.jsonl` / `flashcards.jsonl` / claims。
+
+## 完整期末复习包（Review Pack，可选）
+
+当用户不是只要提纲，而是要给定期末考试交付**详细版大纲＋考前冲刺版＋背诵卡＋三套模拟卷**（Markdown、Word、交互 HTML），且材料可能是课堂转写、课程 PPT、教材、老师样卷或上机源码时，按 [`references/review-pack-playbook.md`](references/review-pack-playbook.md) 执行。它适用于“同款全套”“在原基础优化、不要新建文件”和后续补发 PPT/教材的更新，不要求先经过录音转写。
+
+- **先确认再写**：① 交付范围/格式；② 用户确认的题型、题量与分值（旧录音可能和新通知冲突）；③ 原始资料边界（是否允许旧复习稿/旧全量讲义）。把确认写进《使用说明》。
+- **证据优先**：以最新老师通知 > 较早录音 > 课程 PPT/教材的顺序处理冲突；逐章标重点/了解/跳过。PPT 的课堂复习题、图和例题是“问法像不像”的最好样本；新给教材先做 SHA 去重和目录核对。不要把旧生成稿误当原始来源，也不要编“老师说”。
+- **单一事实源**：手写 `outline.md`、`concise.md`、`cards.json`、`examN.json`，用确定性构建器生成 Word/Markdown/HTML；不要手改多份成品。每个客观题都带答案和解析；三套卷各自一题一分加总为 100，并注明 **AI 拟题、不是真题**。
+- **质量门禁**：用脚本验 JSON、题量/空数/分值、选项下标、accept 答案、代码占位符；核对计算例；用浏览器烟测交互卷的自动判分、自评、计时和总题数（易漏主观题）。更新既有资料时保留文件名与文件数，重建并覆盖原交付目录。
+- **发布边界**：转写原文、教材页、老师样卷、个人笔记/成品留在本机；公开仓库只收方法、抽象 schema、构建代码与已获准的示例（如 `examples/xigai-review/`）。
 
 ## 输出约定
 
